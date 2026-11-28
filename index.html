@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Лучше, чем вчера</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding-top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+img{max-width:100%}
+[hidden]{display:none!important}
+/* Layout: one phone-width column, cards on a soft ground, fixed tab bar; green = "лучше", warm orange = "просело" */
+:root{
+  --bg:#F5F6F4; --surface:#FFFFFF; --ink:#12171D; --muted:#5A6370; --line:#E3E6EA; --soft-line:#EEF0F2;
+  --accent:#0A7B5A; --accent-ink:#FFFFFF; --accent-soft:#E3F3EC; --accent-soft-ink:#0B5C44;
+  --down:#A8501A; --down-soft:#FBEDE3; --down-soft-ink:#7A3A12; --bar:#C9CED6;
+  --inverse:#12171D; --inverse-ink:#FFFFFF; --inverse-muted:#B7BEC8;
+  --font:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1316; --surface:#182026; --ink:#E8ECEF; --muted:#9AA4AE; --line:#2A333B; --soft-line:#222A31;
+  --accent:#3CC195; --accent-ink:#06251B; --accent-soft:#14352B; --accent-soft-ink:#8FE0C0;
+  --down:#F0A06A; --down-soft:#3A2418; --down-soft-ink:#F4C09C; --bar:#3A444D;
+  --inverse:#E8ECEF; --inverse-ink:#0F1316; --inverse-muted:#4A545D; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0F1316; --surface:#182026; --ink:#E8ECEF; --muted:#9AA4AE; --line:#2A333B; --soft-line:#222A31;
+  --accent:#3CC195; --accent-ink:#06251B; --accent-soft:#14352B; --accent-soft-ink:#8FE0C0;
+  --down:#F0A06A; --down-soft:#3A2418; --down-soft-ink:#F4C09C; --bar:#3A444D;
+  --inverse:#E8ECEF; --inverse-ink:#0F1316; --inverse-muted:#4A545D; color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;-webkit-font-smoothing:antialiased}
+p{margin:0}
+.wrap{box-sizing:border-box;max-width:480px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));padding-block:24px calc(100px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.wrap.noTabs{padding-block:20px calc(28px + env(safe-area-inset-bottom,0px))}
+.eyebrow{font-size:13px;font-weight:600;color:var(--muted)}
+h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.12;text-wrap:balance}
+h2{margin:0;font-size:16px;font-weight:800;text-wrap:balance}
+.muted{color:var(--muted)}
+.lead{font-size:16px;font-weight:500;line-height:1.5;color:var(--muted)}
+.small{font-size:14px;font-weight:500;line-height:1.45;color:var(--muted)}
+.card{background:var(--surface);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.bigrow{display:flex;align-items:baseline;gap:8px}
+.big{font-size:56px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.of{font-size:16px;font-weight:600;color:var(--muted)}
+.tip{display:flex;gap:10px;align-items:center;background:var(--accent-soft);color:var(--accent-soft-ink);border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;line-height:1.35}
+.tip.neg{background:var(--down-soft);color:var(--down-soft-ink)}
+.tip svg{flex:none}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.stat span{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.stat b{display:block;font-size:18px;font-weight:800;margin-top:2px;overflow-wrap:anywhere}
+.stepCard .stepText{font-size:18px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.listHead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.list{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--soft-line)}
+.row .name{flex:1;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.mini{display:flex;align-items:flex-end;gap:3px;height:30px}
+.mini i{display:block;width:6px;border-radius:3px;background:var(--bar)}
+.mini i.on{background:var(--accent)}
+.mini i.none{height:3px;background:var(--soft-line)}
+.score{min-width:30px;text-align:right;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.btn{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:16px;border:0;font:inherit;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;padding:0 18px;text-align:center}
+.btn.primary{background:var(--inverse);color:var(--inverse-ink)}
+.btn.accent{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.quiet{background:none;color:var(--muted);min-height:48px;font-weight:600}
+.btn.danger{background:var(--surface);color:var(--down);border:1px solid var(--line)}
+.btn.sm{min-height:44px;font-size:15px;border-radius:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnRow{display:flex;gap:10px;flex-wrap:wrap}
+.btnRow>.btn{flex:1 1 140px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.head{display:flex;align-items:center;gap:6px;margin-left:-10px}
+.back{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink);border-radius:12px}
+.total{background:var(--inverse);color:var(--inverse-ink);border-radius:20px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.total .eyebrow{color:var(--inverse-muted)}
+.total .num{font-size:44px;font-weight:800;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.chip{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:700}
+.chip.up{background:var(--accent-soft);color:var(--accent-soft-ink)}
+.chip.down{background:var(--down-soft);color:var(--down-soft-ink)}
+.chip.same{background:var(--soft-line);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.t-up{color:var(--accent)} .t-down{color:var(--down)}
+.srow{display:flex;align-items:center;gap:10px;min-height:66px}
+.sblock{border-top:1px solid var(--soft-line);padding-bottom:12px}
+.sblock:first-child{border-top:0}
+.planWas{font-size:13px;font-weight:600;line-height:1.4;color:var(--accent-soft-ink);background:var(--accent-soft);border-radius:10px;padding:8px 10px;margin-bottom:8px;overflow-wrap:anywhere}
+input.cm{padding:10px 12px;font-size:15px;border-radius:12px;background:var(--bg)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.plist{display:flex;flex-direction:column}
+.pblock{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid var(--soft-line)}
+.pblock:first-child{border-top:0;padding-top:2px}
+.sugg{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+.sugg[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);color:var(--accent-soft-ink);padding:5px 11px}
+.tag{display:inline-block;vertical-align:middle;margin-left:6px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-soft-ink)}
+.prow{padding:10px 0;border-top:1px solid var(--soft-line)}
+.prow:first-child{border-top:0;padding-top:2px}
+.prow b{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.prow p{font-size:16px;font-weight:700;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--soft-line);border-radius:14px;padding:4px;gap:4px}
+.seg a{min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:700;font-size:15px;color:var(--muted);text-decoration:none}
+.seg a[aria-current="page"]{background:var(--surface);color:var(--ink)}
+.meRow{padding:14px 0;border-top:1px solid var(--soft-line);display:flex;flex-direction:column;gap:4px}
+.meRow:first-child{border-top:0}
+.track{position:relative;height:10px;border-radius:999px;background:var(--soft-line);margin:10px 8px 6px 0}
+.track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--accent)}
+.track .avg{position:absolute;top:-3px;width:2px;height:16px;background:var(--muted);transform:translateX(-1px)}
+.track .goal{position:absolute;top:-4px;width:18px;height:18px;border-radius:50%;border:3px solid var(--ink);background:var(--surface);transform:translateX(-9px);box-sizing:border-box}
+.path{border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line)}
+.path.good{background:var(--accent-soft);color:var(--accent-soft-ink);border-color:transparent}
+.path h2{font-size:20px}
+.path p{font-size:15px;line-height:1.5;font-weight:500}
+.pathTag{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--down)}
+.path.good .pathTag{color:var(--accent-soft-ink)}
+.quote{font-size:22px;font-weight:800;line-height:1.3;letter-spacing:-.01em;text-wrap:balance;border-radius:18px;padding:18px;background:var(--inverse);color:var(--inverse-ink)}
+.rules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px;font-weight:600;line-height:1.4}
+.dots{display:flex;gap:6px;justify-content:center;padding:4px 0}
+.dots i{display:block;width:8px;height:8px;border-radius:50%;background:var(--bar)}
+.dots i.on{width:22px;border-radius:999px;background:var(--accent)}
+.ideaSec{display:flex;flex-direction:column;gap:12px}
+.motto{font-size:17px;font-weight:700;line-height:1.4;font-style:italic;overflow-wrap:anywhere}
+.win ul{margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:2px}
+.win li{font-size:14px;font-weight:500;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.srow .info{flex:1;min-width:0}
+.srow .info b{display:block;font-size:16px;overflow-wrap:anywhere}
+.srow .info span{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
+.sbtn{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sbtn.plus{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.sbtn:disabled{opacity:.4;cursor:not-allowed}
+.sval{width:32px;text-align:center;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+label.lbl{font-size:14px;font-weight:700}
+textarea,input[type=text]{box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface)}
+textarea{resize:vertical;min-height:72px}
+.field{display:flex;flex-direction:column;gap:6px}
+.inline{display:flex;gap:8px}
+.inline input{flex:1;min-width:0}
+.inline .btn{flex:none}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pick{min-height:64px;padding:10px 14px;border-radius:16px;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-width:0}
+.pick[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);padding:9px 13px}
+.pick b{font-size:16px;overflow-wrap:anywhere}
+.pick small{font-size:12px;font-weight:600;color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{min-height:46px;text-align:left;padding:10px 14px;border-radius:12px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.opt[aria-pressed="true"]{border:2px solid var(--accent);background:var(--accent-soft);padding:9px 13px}
+.hero{background:var(--accent);color:var(--accent-ink);border-radius:24px;padding:24px 22px;display:flex;flex-direction:column;gap:6px}
+.hero.flat{background:var(--surface);color:var(--ink)}
+.hero .huge{font-size:72px;font-weight:800;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.hero h1{font-size:24px;margin-top:6px}
+.hero .sub{font-size:15px;font-weight:600;opacity:.85}
+.chart{display:flex;align-items:flex-end;justify-content:space-between;height:150px;border-bottom:1px solid var(--line);gap:4px}
+.chart i{display:block;flex:1;max-width:18px;border-radius:5px 5px 2px 2px;background:var(--bar)}
+.chart i.up{background:var(--accent)}
+.chart i.today{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.chart i.none{height:4px;background:var(--soft-line)}
+.labels{display:flex;justify-content:space-between;gap:4px}
+.labels span{flex:1;max-width:18px;text-align:center;font-size:10px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;font-weight:600;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{display:block;width:10px;height:10px;border-radius:3px}
+.wins{display:flex;flex-direction:column}
+.win{padding:10px 0;border-top:1px solid var(--soft-line);display:flex;flex-direction:column;gap:2px}
+.win span{font-size:12px;font-weight:700;color:var(--muted)}
+.win p{font-size:15px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.banner{background:var(--down-soft);color:var(--down-soft-ink);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600;line-height:1.4;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.banner .btn{min-height:40px;font-size:14px;padding:0 12px;border-radius:10px;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.flash{background:var(--inverse);color:var(--inverse-ink);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600}
+.art{display:flex;align-items:flex-end;gap:10px;height:120px;margin-top:24px}
+.art i{display:block;width:56px;border-radius:14px;background:var(--bar)}
+.art i.on{background:var(--accent)}
+.art span{font-size:28px;font-weight:800;color:var(--accent);padding-bottom:6px}
+.how{margin:8px 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px}
+.how li{display:flex;gap:14px;align-items:flex-start}
+.how b{flex:none;width:32px;height:32px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800}
+.how span{font-size:16px;font-weight:600;line-height:1.4;padding-top:5px}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+#tabs .in{display:flex;width:100%;max-width:480px}
+#tabs a{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted);text-decoration:none;border-radius:12px}
+#tabs a[aria-current="page"]{color:var(--accent);font-weight:700}
+.wk{display:flex;gap:4px;align-items:center}
+.wk i{display:block;width:10px;height:10px;border-radius:3px;background:var(--soft-line)}
+.wk i.up{background:var(--accent)}
+.wk i.down{background:var(--down)}
+.chip.sm{font-size:13px;padding:3px 9px;min-width:34px;justify-content:center;font-variant-numeric:tabular-nums}
+.pm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 10px}
+.pmb{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.pmb b{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.pmb.minus[aria-pressed="true"]{background:var(--down-soft);border:2px solid var(--down);color:var(--down-soft-ink)}
+.pmb.plus[aria-pressed="true"]{background:var(--accent-soft);border:2px solid var(--accent);color:var(--accent-soft-ink)}
+.dchart{display:flex;justify-content:space-between;gap:4px;height:140px}
+.dchart .col{flex:1;max-width:18px;display:flex;flex-direction:column}
+.dchart .top,.dchart .bot{flex:1;display:flex}
+.dchart .top{align-items:flex-end}
+.dchart .bot{align-items:flex-start;border-top:1px solid var(--line)}
+.dchart i{display:block;width:100%;border-radius:4px}
+.dchart i.up{background:var(--accent)}
+.dchart i.down{background:var(--down)}
+.dchart i.zero{height:3px;background:var(--muted)}
+.dchart i.today{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
+.srow .info .tag{display:inline-block;margin-top:0;font-size:11px;color:var(--accent-soft-ink)}
+.pmDemo{display:flex;flex-direction:column;gap:10px}
+.pmCard{display:flex;gap:14px;align-items:center;border-radius:16px;padding:14px 16px}
+.pmCard b{font-size:28px;font-weight:800;flex:none;min-width:48px}
+.pmCard span{font-size:15px;font-weight:600;line-height:1.45}
+.pmCard.up{background:var(--accent-soft);color:var(--accent-soft-ink)}
+.pmCard.down{background:var(--down-soft);color:var(--down-soft-ink)}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<nav id="tabs" aria-label="Разделы" hidden>
+  <div class="in">
+    <a href="#today" data-v="today"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>Сегодня</a>
+    <a href="#me" data-v="me"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Я</a>
+    <a href="#progress" data-v="progress"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11"></path><path d="M12 20V5"></path><path d="M19 20v-7"></path></svg>Динамика</a>
+    <a href="#profile" data-v="profile"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10"></path><path d="M18 7h2"></path><circle cx="16" cy="7" r="2"></circle><path d="M4 17h4"></path><path d="M12 17h8"></path><circle cx="10" cy="17" r="2"></circle></svg>Настройки</a>
+  </div>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'luchshe-vchera-v1';
+
+  /* ===== НАСТРОЙКА: имя бота без @ ===== */
+  var CONFIG = { botUsername: 'le_meilleur_moi_bot' };
+
+  var PRESETS = [
+    { id: 'body', name: 'Тело', hint: 'спорт, еда, энергия' },
+    { id: 'sleep', name: 'Сон', hint: 'режим и отдых' },
+    { id: 'mind', name: 'Ум', hint: 'чтение, учёба' },
+    { id: 'work', name: 'Дело', hint: 'работа, проекты' },
+    { id: 'money', name: 'Деньги', hint: 'траты, накопления' },
+    { id: 'people', name: 'Люди', hint: 'близкие, друзья' },
+    { id: 'calm', name: 'Покой', hint: 'стресс, настроение' },
+    { id: 'create', name: 'Творчество', hint: 'хобби, идеи' },
+    { id: 'home', name: 'Дом', hint: 'порядок, быт' },
+    { id: 'screen', name: 'Без экрана', hint: 'меньше соцсетей' }
+  ];
+  var STEPS = {
+    body: ['Зарядка 10 минут', 'Пройти 8 000 шагов', 'Без сладкого после 18:00'],
+    sleep: ['Лечь до 23:30', 'Без экрана за час до сна', 'Встать в одно и то же время'],
+    mind: ['Прочитать 20 страниц', 'Посмотреть одну лекцию', 'Записать три мысли за день'],
+    work: ['Сделать главную задачу до обеда', 'Час работы без отвлечений', 'Закрыть одну отложенную задачу'],
+    money: ['Записать все траты за день', 'День без спонтанных покупок', 'Отложить небольшую сумму'],
+    people: ['Позвонить близкому', 'Написать другу, с которым давно не общался', 'Ужин без телефона'],
+    calm: ['20 минут прогулки без телефона', '5 минут спокойного дыхания', 'Лечь до 23:30'],
+    create: ['30 минут на хобби', 'Записать одну идею', 'Начать то, что давно откладывал'],
+    home: ['15 минут уборки', 'Разобрать одну полку', 'Приготовить ужин дома'],
+    screen: ['Соцсети не больше 30 минут', 'Первый час утра без телефона', 'Убрать телефон за едой']
+  };
+  var GENERIC = ['Уделить этому 15 минут', 'Сделать один маленький шаг', 'Понять, что мешает, и записать'];
+  var BEST_EX = {
+    body: 'Например: бегаю 10 км и полон энергии', sleep: 'Например: ложусь до 23:30 и встаю без будильника',
+    mind: 'Например: читаю книгу в неделю', work: 'Например: главные задачи делаю до обеда',
+    money: 'Например: откладываю 20% дохода', people: 'Например: каждую неделю вижусь с близкими',
+    calm: 'Например: не срываюсь под стрессом', create: 'Например: каждый день что-то создаю',
+    home: 'Например: дома порядок без авралов', screen: 'Например: соцсети не больше 30 минут в день'
+  };
+
+  var S = null, storageOk = true, onb = 'welcome', sel = null, customs = [], draft = null;
+  var confirmReset = false, flash = '', fallbackText = '', planDraft = null, bestDraft = null, strDraft = null;
+  var IDEA_N = 5, slide = 0;
+
+  /* ---------- Telegram ---------- */
+  var tg = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) ? window.Telegram.WebApp : null;
+  var CS = (tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) ? tg.CloudStorage : null;
+  var botReady = !!(CONFIG.botUsername && CONFIG.botUsername.indexOf('ИМЯ') !== 0);
+  var synced = {}, cloudFailed = false;
+
+  /* ---------- хранение ---------- */
+  function load() {
+    try { var r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; }
+    catch (e) { if (!CS) storageOk = false; return null; }
+  }
+  function splitState() {
+    var o = {}; if (!S) return o;
+    var meta = {}; for (var key in S) if (key !== 'entries') meta[key] = S[key];
+    o.meta = JSON.stringify(meta);
+    for (var d in S.entries) o['d' + d.replace(/-/g, '')] = JSON.stringify(S.entries[d]);
+    return o;
+  }
+  function persist() {
+    try { if (S) localStorage.setItem(KEY, JSON.stringify(S)); else localStorage.removeItem(KEY); }
+    catch (e) { if (!CS) storageOk = false; }
+    if (!CS) return;
+    var o = splitState();
+    var removed = Object.keys(synced).filter(function (k2) { return !(k2 in o); });
+    if (removed.length) { try { CS.removeItems(removed, function () {}); } catch (e) {} removed.forEach(function (k2) { delete synced[k2]; }); }
+    Object.keys(o).forEach(function (k2) {
+      if (synced[k2] === o[k2]) return;
+      var v = o[k2];
+      try { CS.setItem(k2, v, function (err) { if (!err) synced[k2] = v; }); } catch (e) {}
+    });
+  }
+  function cloudLoad(done) {
+    CS.getKeys(function (err, keys) {
+      if (err || !keys) { cloudFailed = true; return done(); }
+      if (!keys.length) { if (S) persist(); return done(); }
+      var vals = {}, chunks = [];
+      for (var i = 0; i < keys.length; i += 100) chunks.push(keys.slice(i, i + 100));
+      (function next(n) {
+        if (n >= chunks.length) {
+          if (!vals.meta) return done();
+          try {
+            var st = JSON.parse(vals.meta); st.entries = {};
+            Object.keys(vals).forEach(function (k2) {
+              if (/^d\d{8}$/.test(k2) && vals[k2]) {
+                var d = k2.slice(1); st.entries[d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6)] = JSON.parse(vals[k2]);
+              }
+              synced[k2] = vals[k2];
+            });
+            S = st;
+            try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+          } catch (e) { cloudFailed = true; }
+          return done();
+        }
+        CS.getItems(chunks[n], function (err2, res) {
+          if (err2 || !res) { cloudFailed = true; return done(); }
+          for (var k3 in res) vals[k3] = res[k3];
+          next(n + 1);
+        });
+      })(0);
+    });
+  }
+  /* Переход со шкалы 0–10 на ±1: оценка не ниже прошлой — +1, ниже — −1; первый день: 5 и выше — +1 */
+  function migrate() {
+    if (!S || S.v >= 2) return false;
+    var prev = {};
+    Object.keys(S.entries || {}).sort().forEach(function (k) {
+      var e = S.entries[k], sc = {};
+      for (var id in e.scores) {
+        var v = e.scores[id];
+        sc[id] = (id in prev) ? (v >= prev[id] ? 1 : -1) : (v >= 5 ? 1 : -1);
+        prev[id] = v;
+      }
+      e.scores = sc;
+    });
+    if (S.best) for (var b in S.best) S.best[b] = { text: S.best[b].text || '' };
+    S.v = 2;
+    return true;
+  }
+
+  /* ---------- утилиты ---------- */
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parse(k) { var a = k.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); }
+  function addDays(k, n) { var d = parse(k); d.setDate(d.getDate() + n); return keyOf(d); }
+  function today() { return keyOf(new Date()); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function fmtLong(k) { return cap(parse(k).toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })); }
+  function fmtShort(k) { return parse(k).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }); }
+  function plural(n, one, few, many) {
+    n = Math.abs(n) % 100; var n1 = n % 10;
+    if (n > 10 && n < 20) return many; if (n1 > 1 && n1 < 5) return few; if (n1 === 1) return one; return many;
+  }
+  function signed(d) { return d > 0 ? '+' + d : d < 0 ? '−' + (-d) : '0'; }
+  function days(n) { return n + ' ' + plural(n, 'день', 'дня', 'дней'); }
+
+  function sphereName(id) {
+    var s = S.spheres.filter(function (x) { return x.id === id; })[0];
+    if (s) return s.name;
+    var p = PRESETS.filter(function (x) { return x.id === id; })[0];
+    return p ? p.name : 'Сфера';
+  }
+  function hintOf(s) { var p = PRESETS.filter(function (x) { return x.id === s.id; })[0]; return p ? p.hint : 'своя сфера'; }
+  function keys() { return Object.keys(S.entries).sort(); }
+  function total(e) { var t = 0; for (var id in e.scores) t += e.scores[id]; return t; }
+  function count(e) { return Object.keys(e.scores).length; }
+  function plusCount(e) { var n = 0; for (var id in e.scores) if (e.scores[id] > 0) n++; return n; }
+  function prevOf(k) {
+    var ks = keys().filter(function (x) { return x < k; });
+    if (!ks.length) return null;
+    var pk = ks[ks.length - 1]; return { key: pk, e: S.entries[pk] };
+  }
+  function prevWord(pk, k) { return pk === addDays(k, -1) ? 'вчера' : 'в прошлый раз'; }
+  /* линия развития — накопленная сумма всех дней до k включительно */
+  function line(k) { var t = 0; keys().forEach(function (x) { if (!k || x <= k) t += total(S.entries[x]); }); return t; }
+  /* серия +1 в сфере, идущая назад от дня k без пропусков */
+  function streak(id, k) {
+    var n = 0, d = k;
+    for (;;) { var e = S.entries[d]; if (e && e.scores[id] === 1) { n++; d = addDays(d, -1); } else break; }
+    return n;
+  }
+  function bestStreak(id) {
+    var best = 0, run = 0, prev = null;
+    keys().forEach(function (k) {
+      if (S.entries[k].scores[id] === 1) run = (prev && addDays(prev, 1) === k && run > 0) ? run + 1 : 1; else run = 0;
+      prev = k; if (run > best) best = run;
+    });
+    return best;
+  }
+  function dayStreak(k) { var n = 0, d = k; for (;;) { var e = S.entries[d]; if (e && total(e) > 0) { n++; d = addDays(d, -1); } else break; } return n; }
+  function bestDay() { var b = null; keys().forEach(function (k) { var t = total(S.entries[k]); if (!b || t > b.t) b = { k: k, t: t }; }); return b; }
+  /* доля +1 в сфере за 14 дней */
+  function share14(id) {
+    var k = today(), plus = 0, n = 0;
+    for (var i = -13; i <= 0; i++) { var e = S.entries[addDays(k, i)]; if (e && id in e.scores) { n++; if (e.scores[id] > 0) plus++; } }
+    return n ? { plus: plus, n: n, r: plus / n } : null;
+  }
+  function autoStrength() {
+    var best = null;
+    S.spheres.forEach(function (s) { var a = share14(s.id); if (a && (!best || a.r > best.r)) best = { id: s.id, r: a.r, plus: a.plus, n: a.n }; });
+    return best;
+  }
+  function strengthId() {
+    if (S.strengthId && S.spheres.some(function (s) { return s.id === S.strengthId; })) return S.strengthId;
+    var a = autoStrength(); return a ? a.id : null;
+  }
+  function ordered(sid) { return S.spheres.filter(function (s) { return s.id === sid; }).concat(S.spheres.filter(function (s) { return s.id !== sid; })); }
+
+  function view() {
+    var h = (location.hash || '').slice(1);
+    return ['today', 'checkin', 'result', 'progress', 'profile', 'me', 'best', 'idea', 'strength'].indexOf(h) >= 0 ? h : 'today';
+  }
+  function go(v) { if (location.hash === '#' + v) { render(); window.scrollTo(0, 0); } else location.hash = v; }
+
+  var ICON_UP = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"></path><path d="M5 12l7-7 7 7"></path></svg>';
+  var ICON_BACK = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>';
+  var TAG = '<span class="tag">сила</span>';
+
+  /* ---------- идеология ---------- */
+  function idea(i) {
+    if (i === 0) return '<div class="art" aria-hidden="true"><i style="height:72px"></i><i class="on" style="height:104px"></i><span>+1</span></div>' +
+      '<h1 style="font-size:34px;margin-top:12px">Каждый хочет быть лучшим</h1>' +
+      '<p class="lead">Осознанно или нет, каждый из нас хочет быть лучшим. Это нормально — так устроен человек.</p>' +
+      '<p class="quote">Главный вопрос: лучшим, чем кто?</p>';
+    if (i === 1) return '<h1>Есть только два пути</h1>' +
+      '<div class="path"><span class="pathTag">Путь 1 · тупик</span><h2>Лучше, чем другие</h2>' +
+      '<p>Сосед, коллега, знаменитость из ленты. Всегда найдётся кто-то богаче, сильнее и известнее — у этой гонки нет финиша. Ты меряешь себя чужой жизнью, которую видишь только снаружи. Победа в ней ничего не меняет, а поражение отнимает силы. Это логика в пустоту.</p></div>' +
+      '<div class="path good"><span class="pathTag">Путь 2 · единственно верный</span><h2>Лучше, чем я вчера</h2>' +
+      '<p>Честное сравнение: тот же человек, те же обстоятельства, только на день позже. Ты сам решаешь, что считать победой, и каждая победа — настоящая. День за днём они складываются в путь.</p></div>';
+    if (i === 2) return '<h1>Середины нет</h1>' +
+      '<p class="quote">Всё — и мы тоже — либо развивается, либо деградирует.</p>' +
+      '<p class="lead">Поэтому здесь нет шкал и рекордов в цифрах — сколько отжался, за сколько пробежал. По каждой сфере жизни только один вопрос: стал ли я сегодня лучше, чем вчера?</p>' +
+      '<div class="pmDemo"><div class="pmCard up"><b>+1</b><span>Сделал зарядку — даже такую же, как вчера. Ты стал лучше: на один день сильнее.</span></div>' +
+      '<div class="pmCard down"><b>−1</b><span>Не сделал. Без неё ты стал хуже, чем вчера.</span></div></div>';
+    if (i === 3) return '<h1>Стань лучшим в мире — в своём</h1>' +
+      '<p class="lead">Становясь каждый день лучше, чем вчера, можно со временем стать лучше всех в мире. Не во всём сразу — в своём.</p>' +
+      '<p class="lead">У каждого есть то, в чём он по-настоящему силён. Именно это и стоит развивать в первую очередь: так каждый +1 превращается в мастерство.</p>' +
+      '<p class="quote">Пойми, в чём ты лучше всего из того, что ты есть, — и стань в этом лучшим в мире.</p>' +
+      '<p class="small">Даже 1% в день за год складывается в рост в 37 раз. Так работает сложный процент — и так работают маленькие ежедневные шаги.</p>';
+    return '<h1>Как это работает</h1>' +
+      '<ol class="how">' +
+      '<li><b>1</b><span>Выбери сферы жизни, которые для тебя важны</span></li>' +
+      '<li><b>2</b><span>Назови, в чём ты силён, — на это будет фокус</span></li>' +
+      '<li><b>3</b><span>Каждый вечер по каждой сфере: +1 — стал лучше, чем вчера, или −1 — стал хуже</span></li>' +
+      '<li><b>4</b><span>Опиши лучшего себя — направление, куда расти</span></li>' +
+      '</ol>' +
+      '<section class="card"><h2>Правила</h2><ul class="rules">' +
+      '<li>Сравниваем только с собой</li>' +
+      '<li>Середины нет: +1 или −1</li>' +
+      '<li>Силу развиваем, остальное не даём уйти в минус</li>' +
+      '<li>Плохой день — не провал, а подсказка, что подтянуть</li>' +
+      '<li>Маленький шаг каждый день важнее рывка раз в месяц</li>' +
+      '</ul></section>';
+  }
+  function vWelcome() {
+    var dots = ''; for (var i = 0; i < IDEA_N; i++) dots += '<i' + (i === slide ? ' class="on"' : '') + '></i>';
+    var last = slide === IDEA_N - 1;
+    return (slide > 0 ? '<div class="head"><button type="button" class="back" data-act="prevSlide" aria-label="Назад" style="background:none;border:0;cursor:pointer">' + ICON_BACK + '</button></div>' : '') +
+      idea(slide) +
+      '<div class="dots" aria-label="Слайд ' + (slide + 1) + ' из ' + IDEA_N + '" role="img">' + dots + '</div>' +
+      (last
+        ? '<button type="button" class="btn primary" data-act="start">Начать</button><button type="button" class="btn ghost" data-act="demo">Посмотреть на примере</button>'
+        : '<button type="button" class="btn primary" data-act="nextSlide">Дальше</button><button type="button" class="btn quiet" data-act="skipSlides">Пропустить</button>');
+  }
+  function vIdea() {
+    var parts = []; for (var i = 0; i < IDEA_N; i++) parts.push('<section class="ideaSec">' + idea(i) + '</section>');
+    return '<div class="head"><a class="back" href="#profile" aria-label="Назад">' + ICON_BACK + '</a><h1 style="font-size:22px">Философия</h1></div>' +
+      parts.join('<hr style="border:0;border-top:1px solid var(--line);width:100%;margin:8px 0">');
+  }
+
+  /* ---------- сферы ---------- */
+  function initSel() {
+    if (sel) return;
+    sel = {};
+    var ids = S ? S.spheres.map(function (s) { return s.id; }) : ['body', 'mind', 'work', 'people', 'calm'];
+    ids.forEach(function (id) { sel[id] = true; });
+    customs = S ? S.spheres.filter(function (s) { return s.custom; }).map(function (s) { return { id: s.id, name: s.name, hint: 'своя сфера', custom: true }; }) : [];
+  }
+  function selCount() { return Object.keys(sel).filter(function (k) { return sel[k]; }).length; }
+  function spheresEditor(saveLabel) {
+    initSel();
+    var all = PRESETS.concat(customs), n = selCount(), ok = n >= 3 && n <= 7;
+    var picks = all.map(function (p) {
+      return '<button type="button" class="pick" data-act="tog" data-id="' + esc(p.id) + '" aria-pressed="' + (sel[p.id] ? 'true' : 'false') + '"><b>' + esc(p.name) + '</b><small>' + esc(p.hint) + '</small></button>';
+    }).join('');
+    return '<div class="grid2" role="group" aria-label="Сферы жизни">' + picks + '</div>' +
+      '<div class="field"><label class="lbl" for="newSphere">Своя сфера</label>' +
+      '<div class="inline"><input type="text" id="newSphere" maxlength="24" placeholder="Например: Английский"><button type="button" class="btn ghost sm" data-act="addSph">Добавить</button></div></div>' +
+      '<p class="small" aria-live="polite" style="text-align:center;font-weight:700;' + (ok ? '' : 'color:var(--down)') + '">' +
+      (n < 3 ? 'Выбери хотя бы 3 сферы' : n > 7 ? 'Не больше 7 сфер' : 'Выбрано: ' + n + ' из 7') + '</p>' +
+      '<button type="button" class="btn primary" data-act="saveSph"' + (ok ? '' : ' disabled') + '>' + saveLabel + '</button>';
+  }
+  function vSetup() {
+    return '<div class="head"><button type="button" class="back" data-act="toWelcome" aria-label="Назад" style="background:none;border:0;cursor:pointer">' + ICON_BACK + '</button></div>' +
+      '<h1>Что для тебя важно?</h1>' +
+      '<p class="lead">Выбери от 3 до 7 сфер. Каждый вечер по каждой ответишь на один вопрос: стал ли ты в ней лучше, чем вчера? Список можно поменять в настройках.</p>' +
+      spheresEditor('Готово');
+  }
+  function vStrength() {
+    if (!strDraft) strDraft = { id: S.strengthId || null, text: S.strengthText || '' };
+    var first = !keys().length;
+    var picks = S.spheres.map(function (s) {
+      return '<button type="button" class="pick" data-act="pickStr" data-id="' + esc(s.id) + '" aria-pressed="' + (strDraft.id === s.id ? 'true' : 'false') + '"><b>' + esc(s.name) + '</b><small>' + esc(hintOf(s)) + '</small></button>';
+    }).join('');
+    return (first ? '' : '<div class="head"><a class="back" href="#me" aria-label="Назад">' + ICON_BACK + '</a></div>') +
+      '<h1>В чём ты силён?</h1>' +
+      '<p class="lead">По твоему мнению. Не «лучше других», а лучше всего из того, что ты есть. На это приложение и будет делать фокус: силу развиваем каждый день, остальное не даём уйти в минус.</p>' +
+      '<div class="grid2" role="group" aria-label="Твоя сила">' + picks + '</div>' +
+      '<div class="field"><label class="lbl" for="strengthText">В чём именно? Одной фразой</label><input type="text" id="strengthText" maxlength="100" placeholder="Например: умею договариваться с людьми" value="' + esc(strDraft.text) + '"></div>' +
+      '<button type="button" class="btn primary" data-act="saveStr"' + (strDraft.id ? '' : ' disabled') + '>Это моя сила</button>' +
+      '<button type="button" class="btn quiet" data-act="skipStr">Пока не знаю — пусть подскажут мои итоги</button>';
+  }
+
+  /* ---------- сегодня ---------- */
+  function weekDots(id, k) {
+    var h = '';
+    for (var i = -6; i <= 0; i++) {
+      var e = S.entries[addDays(k, i)];
+      var c = !e || !(id in e.scores) ? 'none' : e.scores[id] > 0 ? 'up' : 'down';
+      h += '<i class="' + c + '"></i>';
+    }
+    return '<div class="wk" aria-hidden="true">' + h + '</div>';
+  }
+  function pmChip(v) { return v === 1 ? '<span class="chip up sm">+1</span>' : v === -1 ? '<span class="chip down sm">−1</span>' : '<span class="chip same sm">—</span>'; }
+
+  function vToday() {
+    var k = today(), t = S.entries[k], p = prevOf(k), pw = p ? prevWord(p.key, k) : '';
+    var sid = strengthId(), hero;
+    var lineNow = line(null), st = sid ? streak(sid, t ? k : (p ? p.key : k)) : 0;
+    var stats = '<div class="stats"><div class="stat"><span>Линия развития</span><b>' + signed(lineNow) + '</b></div>' +
+      '<div class="stat"><span>Твоя сила</span><b>' + (sid ? esc(sphereName(sid)) + (st ? ' · ' + st + ' дн.' : '') : '—') + '</b></div></div>';
+    if (t) {
+      var tt = total(t), tip;
+      if (p) {
+        var pt = total(p.e);
+        tip = tt > 0 ? '<div class="tip">' + ICON_UP + '<p>В сумме ты сегодня лучше, чем вчера. ' + cap(pw) + ' было ' + signed(pt) + '.</p></div>'
+          : tt < 0 ? '<div class="tip neg"><p>Сегодня в минусе. ' + cap(pw) + ' было ' + signed(pt) + '. Завтра — новый шаг.</p></div>'
+          : '<div class="tip"><p>Сегодня ровно: сколько вложил, столько упустил. ' + cap(pw) + ' было ' + signed(pt) + '.</p></div>';
+      } else tip = '<div class="tip"><p>Первый итог сохранён. Дальше каждый день — шаг вперёд или шаг назад.</p></div>';
+      hero = '<section class="card"><p class="eyebrow">Сегодня</p><div class="bigrow"><span class="big">' + signed(tt) + '</span><span class="of">' + plusCount(t) + ' из ' + count(t) + ' сфер в развитии</span></div>' + tip + stats + '</section>';
+    } else if (p) {
+      var pt2 = total(p.e);
+      hero = '<section class="card"><p class="eyebrow">' + cap(pw) + '</p><div class="bigrow"><span class="big">' + signed(pt2) + '</span><span class="of">' + plusCount(p.e) + ' из ' + count(p.e) + ' сфер в развитии</span></div>' +
+        '<div class="tip">' + ICON_UP + '<p>Сегодня каждая сфера — шаг вперёд или шаг назад. Стоять на месте нельзя.</p></div>' +
+        (sid ? '<p class="small">Твоя сила — ' + esc(sphereName(sid)) + ': ' + (st ? '+1 уже ' + days(st) + ' подряд. Не прерывай.' : 'верни её сегодня в плюс.') + '</p>' : '') +
+        stats + '</section>';
+    } else {
+      hero = '<section class="card"><p class="eyebrow">Начало</p><h2 style="font-size:22px">Вечером подведи первый итог</h2>' +
+        '<p class="small">По каждой сфере ответишь на один вопрос: стал ли ты сегодня в ней лучше, чем вчера? +1 или −1. Это займёт минуту.</p></section>';
+    }
+    var planRows = [];
+    if (p && p.e.plan) ordered(sid).forEach(function (s) { if (p.e.plan[s.id]) planRows.push('<div class="prow"><b>' + esc(s.name) + '</b><p>' + esc(p.e.plan[s.id]) + '</p></div>'); });
+    var planCard = planRows.length ? '<section class="card" style="gap:6px"><p class="eyebrow">Твой план на сегодня</p><div class="list">' + planRows.join('') + '</div></section>' : '';
+    var shownKey = t ? k : (p ? p.key : null);
+    var rows = ordered(sid).map(function (s) {
+      var src = shownKey ? S.entries[shownKey] : null;
+      var v = src && s.id in src.scores ? src.scores[s.id] : null;
+      return '<div class="row"><span class="name">' + esc(s.name) + (s.id === sid ? TAG : '') + '</span>' + weekDots(s.id, k) + (shownKey ? pmChip(v) : '') + '</div>';
+    }).join('');
+    var list = '<section class="card" style="gap:6px"><div class="listHead"><h2>Сферы</h2><span class="eyebrow">7 дней' + (shownKey ? ' · ' + (t ? 'сегодня' : pw) : '') + '</span></div><div class="list">' + rows + '</div></section>';
+    var cta = t ? '<a class="btn ghost" href="#checkin">Изменить итог</a>' : '<a class="btn primary" href="#checkin">Подвести итог дня</a>';
+    var bestCta = !S.best ? '<section class="card"><h2>Каким ты хочешь быть?</h2><p class="small">Опиши лучшего себя — направление, к которому ведёт каждый +1.</p><a class="btn ghost sm" href="#best">Описать лучшего себя</a></section>' : '';
+    return '<header><p class="eyebrow">' + fmtLong(k) + '</p><h1 style="margin-top:4px">Сегодня</h1></header>' + hero + planCard + cta + list + bestCta;
+  }
+
+  /* ---------- итог дня ---------- */
+  function vCheckin() {
+    var k = today(), t = S.entries[k], p = prevOf(k), pw = p ? prevWord(p.key, k) : '', sid = strengthId();
+    if (!draft) draft = { scores: t ? Object.assign({}, t.scores) : {}, note: t ? (t.note || '') : '', comments: Object.assign({}, t && t.comments ? t.comments : {}) };
+    var chosen = S.spheres.filter(function (s) { return draft.scores[s.id] === 1 || draft.scores[s.id] === -1; }).length;
+    var n = S.spheres.length, left = n - chosen;
+    var tt = 0; S.spheres.forEach(function (s) { if (draft.scores[s.id]) tt += draft.scores[s.id]; });
+    var right = p ? '<div style="text-align:right"><p class="eyebrow">' + cap(pw) + ' ' + signed(total(p.e)) + '</p><p style="margin-top:6px"><span class="chip same">' + chosen + ' из ' + n + '</span></p></div>'
+      : '<div style="text-align:right"><span class="chip same">' + chosen + ' из ' + n + '</span></div>';
+    var rows = ordered(sid).map(function (s) {
+      var v = draft.scores[s.id], sub;
+      if (p && s.id in p.e.scores) {
+        var ps = streak(s.id, p.key);
+        sub = pw + ' ' + (p.e.scores[s.id] > 0 ? '+1' : '−1') + (ps > 1 ? ' · +1 уже ' + days(ps) + ' подряд' : '');
+      } else sub = 'первая отметка';
+      var planWas = p && p.e.plan && p.e.plan[s.id] ? '<p class="planWas">План был: ' + esc(p.e.plan[s.id]) + '</p>' : '';
+      return '<div class="sblock"><div class="srow" style="min-height:52px"><div class="info"><b>' + esc(s.name) + (s.id === sid ? TAG : '') + '</b><span>' + sub + '</span></div></div>' + planWas +
+        '<div class="pm" role="group" aria-label="' + esc(s.name) + '">' +
+        '<button type="button" class="pmb minus" data-act="setm" data-id="' + esc(s.id) + '" aria-pressed="' + (v === -1 ? 'true' : 'false') + '"><b>−1</b> хуже</button>' +
+        '<button type="button" class="pmb plus" data-act="setp" data-id="' + esc(s.id) + '" aria-pressed="' + (v === 1 ? 'true' : 'false') + '"><b>+1</b> лучше</button></div>' +
+        '<label class="vh" for="cm-' + esc(s.id) + '">Комментарий: ' + esc(s.name) + '</label>' +
+        '<input type="text" class="cm" id="cm-' + esc(s.id) + '" data-c="' + esc(s.id) + '" maxlength="140" placeholder="Комментарий: что сделал или что помешало?" value="' + esc(draft.comments[s.id] || '') + '"></div>';
+    }).join('');
+    return '<div class="head"><a class="back" href="#today" aria-label="Назад">' + ICON_BACK + '</a><h1 style="font-size:22px">Итог дня</h1></div>' +
+      '<section class="total" aria-live="polite"><div><p class="eyebrow">Сегодня</p><p class="num">' + signed(tt) + '</p></div>' + right + '</section>' +
+      '<p class="small">Стал ли ты сегодня лучше, чем вчера? Сделал шаг — даже такой же, как вчера, — значит стал лучше: <b class="t-up">+1</b>. Не сделал — стал хуже: <b class="t-down">−1</b>. Середины нет.</p>' +
+      '<section class="card" style="padding:4px 16px;gap:0">' + rows + '</section>' +
+      '<div class="field"><label class="lbl" for="note">Что сегодня получилось лучше всего?</label>' +
+      '<textarea id="note" rows="2" maxlength="300" placeholder="Например: позвонил маме, а не откладывал">' + esc(draft.note) + '</textarea></div>' +
+      '<button type="button" class="btn accent" data-act="saveDay"' + (left ? ' disabled' : '') + '>' + (left ? 'Отметь все сферы — осталось ' + left : 'Сохранить итог') + '</button>';
+  }
+
+  /* ---------- результат ---------- */
+  function vResult() {
+    var k = today(), t = S.entries[k], p = prevOf(k), pw = p ? prevWord(p.key, k) : '', sid = strengthId();
+    if (!sid) sid = S.spheres[0].id;
+    var tt = total(t), n = count(t), plus = plusCount(t), hero;
+    var sSt = streak(sid, k), sBest = bestStreak(sid), sRecord = t.scores[sid] === 1 && sSt === sBest && sSt > 1;
+    var extra = [];
+    if (p) extra.push(pw + ' ' + signed(total(p.e)));
+    extra.push('линия развития ' + signed(line(null)));
+    if (sRecord) extra.push('рекорд серии в силе — ' + days(sSt) + '!');
+    var title = !p ? 'Первый итог сохранён' : tt > 0 ? 'Сегодня ты лучше, чем вчера' : tt < 0 ? 'Сегодня ты откатился' : 'Сегодня ровно';
+    hero = '<section class="hero' + (tt > 0 ? '' : ' flat') + '"><span class="huge"' + (tt < 0 ? ' style="color:var(--down)"' : '') + '>' + signed(tt) + '</span><h1>' + title + '</h1>' +
+      '<p class="sub">' + plus + ' из ' + n + ' сфер в развитии · ' + extra.join(' · ') + '</p>' +
+      (tt < 0 ? '<p class="sub" style="margin-top:4px">Один день ничего не решает. Посмотри, что ушло в минус, и выбери шаг на завтра.</p>' : '') +
+      (!p ? '<p class="sub" style="margin-top:4px">Завтра увидишь, стал ли ты лучше.</p>' : '') + '</section>';
+    var up = [], down = [];
+    ordered(sid).forEach(function (s) { if (s.id in t.scores) (t.scores[s.id] > 0 ? up : down).push(s); });
+    function grp(label, arr, cls, sign) {
+      if (!arr.length) return '';
+      return '<div style="display:flex;flex-direction:column;gap:8px"><p class="eyebrow" style="font-size:12px;font-weight:700;letter-spacing:.06em">' + label + '</p><div class="chips">' +
+        arr.map(function (s) { return '<span class="chip ' + cls + '">' + esc(s.name) + ' ' + sign + '</span>'; }).join('') + '</div></div>';
+    }
+    var groups = '<section class="card">' + grp('СТАЛ ЛУЧШЕ', up, 'up', '+1') + grp('СТАЛ ХУЖЕ', down, 'down', '−1') + '</section>';
+    if (!planDraft) planDraft = Object.assign({}, t.plan || {});
+    var downIds = down.map(function (s) { return s.id; });
+    var order = [sid].concat(downIds.filter(function (id) { return id !== sid; })).concat(S.spheres.map(function (s) { return s.id; }).filter(function (id) { return id !== sid && downIds.indexOf(id) < 0; }));
+    function question(id) {
+      if (id === sid) return t.scores[id] === 1 ? 'Твоя сила: +1 уже ' + days(sSt) + ' подряд. Что сделаешь завтра, чтобы стать в этом ещё лучше?' : 'Твоя сила сегодня в минусе. Что вернёт её в плюс завтра?';
+      if (downIds.indexOf(id) >= 0) return 'Сегодня −1. Что сделаешь завтра, чтобы стать в этом лучше?';
+      return '';
+    }
+    var blocks = order.map(function (id) {
+      var sugg = (STEPS[id] || GENERIC).map(function (x, i) { return '<button type="button" class="sugg" data-act="sugg" data-id="' + esc(id) + '" data-i="' + i + '">' + esc(x) + '</button>'; }).join('');
+      var cm = t.comments && t.comments[id] ? '<p class="small">Сегодня: ' + esc(t.comments[id]) + '</p>' : '';
+      return '<div class="pblock"><div class="listHead"><label class="lbl" for="pl-' + esc(id) + '" style="font-size:16px">' + esc(sphereName(id)) + '</label>' +
+        (id === sid ? '<span class="chip up" style="font-size:12px;padding:4px 10px">Сила</span>' : downIds.indexOf(id) >= 0 ? '<span class="chip down" style="font-size:12px;padding:4px 10px">Вернуть в плюс</span>' : '') + '</div>' +
+        (question(id) ? '<p class="small">' + question(id) + '</p>' : cm) +
+        '<input type="text" id="pl-' + esc(id) + '" data-p="' + esc(id) + '" maxlength="100" placeholder="Что сделаешь завтра?" value="' + esc(planDraft[id] || '') + '">' +
+        '<div class="chips">' + sugg + '</div></div>';
+    }).join('');
+    var planCard = '<section class="card"><h2>План на завтра</h2><p class="small">Начни с силы — её развиваем. Для сфер в минусе — шаг, чтобы вернуть их в плюс. Остальное по желанию. Утром план будет на главном экране.</p>' +
+      '<div class="plist">' + blocks + '</div><button type="button" class="btn accent" data-act="savePlan">Сохранить план</button></section>';
+    return '<p class="eyebrow">Итог ' + fmtShort(k) + '</p>' + hero + groups + planCard +
+      '<div class="btnRow"><button type="button" class="btn ghost" data-act="copy">' + (tg && botReady ? 'Поделиться в Telegram' : 'Скопировать итог') + '</button><a class="btn primary" href="#progress">Смотреть динамику</a></div>' +
+      '<a class="btn quiet" href="#today">На главный экран</a>';
+  }
+
+  /* ---------- динамика ---------- */
+  function vProgress() {
+    var k = today(), ds = [];
+    for (var i = -13; i <= 0; i++) ds.push(addDays(k, i));
+    var inWin = keys().filter(function (x) { return x >= ds[0] && x <= k; });
+    var maxN = Math.max.apply(null, [3].concat(inWin.map(function (x) { return count(S.entries[x]); })));
+    var sum14 = 0, pos = 0;
+    inWin.forEach(function (x) { var tt = total(S.entries[x]); sum14 += tt; if (tt > 0) pos++; });
+    var cols = ds.map(function (dk) {
+      var e = S.entries[dk], top = '', bot = '';
+      if (e) {
+        var tt = total(e), h = Math.max(4, Math.round(Math.abs(tt) / maxN * 64)), tc = dk === k ? ' today' : '';
+        if (tt > 0) top = '<i class="up' + tc + '" style="height:' + h + 'px"></i>';
+        else if (tt < 0) bot = '<i class="down' + tc + '" style="height:' + h + 'px"></i>';
+        else top = '<i class="zero' + tc + '"></i>';
+      }
+      return '<div class="col"><div class="top">' + top + '</div><div class="bot">' + bot + '</div></div>';
+    }).join('');
+    var labels = ds.map(function (dk) { return '<span' + (dk === k ? ' style="color:var(--ink)"' : '') + '>' + parse(dk).getDate() + '</span>'; }).join('');
+    var head = inWin.length
+      ? '<div><p class="eyebrow">Линия развития за всё время</p><p style="font-size:34px;font-weight:800;letter-spacing:-.02em">' + signed(line(null)) + '</p>' +
+        '<p class="small" style="font-weight:600">За 14 дней: ' + signed(sum14) + ' · в плюсе ' + pos + ' из ' + inWin.length + ' ' + plural(inWin.length, 'дня', 'дней', 'дней') + '</p></div>'
+      : '<div><p style="font-size:20px;font-weight:800">Здесь появится твоя линия развития</p><p class="small">Каждый итог дня добавит к ней свой плюс или минус.</p></div>';
+    var chart = '<section class="card">' + head +
+      '<figure role="img" aria-label="Итоги дней за 14 дней: за период ' + signed(sum14) + ', дней в плюсе ' + pos + '" style="margin:0;display:flex;flex-direction:column;gap:6px"><div class="dchart">' + cols + '</div><div class="labels" aria-hidden="true">' + labels + '</div></figure>' +
+      '<div class="legend"><span><i style="background:var(--accent)"></i>день в плюсе</span><span><i style="background:var(--down)"></i>день в минусе</span><span><i style="background:var(--soft-line)"></i>нет итога</span></div></section>';
+    var sid = strengthId(), bd = bestDay(), bs = sid ? bestStreak(sid) : 0;
+    var stats = '<section class="stats" style="gap:10px">' +
+      '<div class="card" style="gap:2px;padding:14px"><span class="eyebrow" style="font-size:12px">Лучший день</span><b style="font-size:22px;font-weight:800">' + (bd ? signed(bd.t) : '—') + '</b><span class="eyebrow" style="font-size:12px">' + (bd ? fmtShort(bd.k) : 'пока нет') + '</span></div>' +
+      '<div class="card" style="gap:2px;padding:14px"><span class="eyebrow" style="font-size:12px">Рекорд серии в силе</span><b style="font-size:22px;font-weight:800">' + days(bs) + '</b><span class="eyebrow" style="font-size:12px">' + (sid ? esc(sphereName(sid)) + ' +1 подряд' : '—') + '</span></div></section>';
+    var rows = ordered(sid).map(function (s) {
+      var sh = share14(s.id), cur = streak(s.id, S.entries[k] ? k : addDays(k, -1));
+      return '<div class="row" style="min-height:48px"><span class="name">' + esc(s.name) + (s.id === sid ? TAG : '') +
+        '<span class="small" style="display:block;font-size:12px;font-weight:600">' + (cur ? '+1 уже ' + days(cur) + ' подряд' : 'серии сейчас нет') + '</span></span>' +
+        '<span class="score" style="font-size:15px">' + (sh ? '<span class="t-up">' + sh.plus + '</span> из ' + sh.n : '—') + '</span></div>';
+    }).join('');
+    var rowsCard = '<section class="card" style="gap:4px"><div class="listHead"><h2>Сферы за 14 дней</h2><span class="eyebrow">дней с +1</span></div><div class="list">' + rows + '</div></section>';
+    function cms(e) { return e.comments ? S.spheres.filter(function (s) { return e.comments[s.id]; }) : []; }
+    var wins = keys().reverse().filter(function (x) { return S.entries[x].note || cms(S.entries[x]).length; }).slice(0, 7);
+    var winsCard = wins.length ? '<section class="card" style="gap:4px"><h2>Дневник</h2><div class="wins">' +
+      wins.map(function (x) {
+        var e = S.entries[x], list = cms(e);
+        return '<div class="win"><span>' + fmtShort(x) + ' · ' + signed(total(e)) + '</span>' + (e.note ? '<p>' + esc(e.note) + '</p>' : '') +
+          (list.length ? '<ul>' + list.map(function (s) { return '<li><b>' + esc(s.name) + ' ' + (e.scores[s.id] > 0 ? '+1' : '−1') + ':</b> ' + esc(e.comments[s.id]) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+      }).join('') + '</div></section>' : '';
+    return '<header><p class="eyebrow">' + fmtShort(ds[0]) + ' – ' + fmtShort(k) + '</p><h1 style="margin-top:4px">Динамика</h1></header>' + chart + stats + rowsCard + winsCard;
+  }
+
+  /* ---------- я / лучший я ---------- */
+  function segNav(v) {
+    return '<nav class="seg" aria-label="Раздел «Я»"><a href="#me"' + (v === 'me' ? ' aria-current="page"' : '') + '>Я сегодня</a><a href="#best"' + (v === 'best' ? ' aria-current="page"' : '') + '>Лучший я</a></nav>';
+  }
+  function vMe() {
+    var k = today(), ks = keys();
+    var head = '<header><p class="eyebrow">' + fmtLong(k) + '</p><h1 style="margin-top:4px">Я</h1></header>' + segNav('me');
+    if (!ks.length) return head + '<section class="card"><h2>Пока нет ни одного итога</h2><p class="small">Подведи первый итог дня — и здесь появится твоя линия развития.</p><a class="btn primary" href="#checkin">Подвести итог дня</a></section>';
+    var sid = strengthId(), best = S.best || {}, lastK = S.entries[k] ? k : ks[ks.length - 1];
+    var tot = 0, pl = 0;
+    S.spheres.forEach(function (s) { var sh = share14(s.id); if (sh) { tot += sh.n; pl += sh.plus; } });
+    var pct = tot ? Math.round(pl / tot * 100) : 0, ds = dayStreak(lastK);
+    var hero = '<section class="card">' + (S.bestMotto ? '<p class="motto">«' + esc(S.bestMotto) + '»</p>' : '') +
+      '<p class="eyebrow">Линия развития</p><div class="bigrow"><span class="big">' + signed(line(null)) + '</span><span class="of">за ' + days(ks.length) + ' с итогом</span></div>' +
+      '<div class="tip">' + ICON_UP + '<p>За две недели ты стал лучше, чем вчера, в ' + pct + '% отметок.</p></div>' +
+      '<div class="stats"><div class="stat"><span>Дней в плюсе подряд</span><b>' + ds + '</b></div><div class="stat"><span>Сила · серия</span><b>' + (sid ? esc(sphereName(sid)) + ' · ' + streak(sid, lastK) : '—') + '</b></div></div></section>';
+    var strongCard;
+    var auto = autoStrength();
+    if (sid) {
+      var sh0 = share14(sid), bs = bestStreak(sid);
+      strongCard = '<section class="card stepCard"><p class="eyebrow">Твоя сила' + (S.strengthId ? ' — по твоему мнению' : ' — по твоим итогам') + '</p><p class="stepText">' + esc(sphereName(sid)) + '</p>' +
+        (S.strengthId && S.strengthText ? '<p class="motto" style="font-size:15px">«' + esc(S.strengthText) + '»</p>' : '') +
+        '<p class="small">' + (sh0 ? '+1 в ' + sh0.plus + ' из ' + sh0.n + ' дней · рекорд серии ' + days(bs) + '. ' : '') + 'Пойми, в чём ты лучше всего из того, что ты есть, — и стань в этом лучшим в мире.</p>' +
+        (S.strengthId && auto && auto.id !== sid ? '<div class="tip"><p>Чаще всего +1 у тебя в сфере «' + esc(sphereName(auto.id)) + '» (' + auto.plus + ' из ' + auto.n + '). Может, это тоже твоя сила?</p></div>' : '') +
+        '<a class="btn ghost sm" href="#strength">' + (S.strengthId ? 'Изменить' : 'Выбрать самому') + '</a></section>';
+    } else strongCard = '<section class="card"><h2>В чём ты силён?</h2><p class="small">Выбери свою силу — на ней будет фокус.</p><a class="btn ghost sm" href="#strength">Выбрать силу</a></section>';
+    var rows = ordered(sid).map(function (s) {
+      var sh = share14(s.id), cur = streak(s.id, lastK), b = best[s.id];
+      var chip = cur ? '<span class="chip up sm">+1 · ' + cur + ' дн.</span>' : (S.entries[lastK].scores[s.id] === -1 ? '<span class="chip down sm">−1</span>' : '');
+      return '<div class="meRow"><div class="listHead"><b style="font-size:16px;overflow-wrap:anywhere">' + esc(s.name) + (s.id === sid ? TAG : '') + '</b>' + chip + '</div>' +
+        '<div class="track" aria-hidden="true">' + (sh ? '<span class="fill" style="width:' + Math.round(sh.r * 100) + '%"></span>' : '') + '</div>' +
+        '<p class="eyebrow" style="font-size:12px">' + (sh ? 'Лучше, чем вчера, — ' + sh.plus + ' из ' + sh.n + ' дней · рекорд серии ' + days(bestStreak(s.id)) : 'нет отметок') + '</p>' +
+        (b && b.text ? '<p class="small">Лучший я: ' + esc(b.text) + '</p>' : '') + '</div>';
+    }).join('');
+    return head + hero + strongCard + '<section class="card" style="gap:0;padding:6px 18px">' + rows + '</section>' +
+      '<a class="btn ghost sm" href="#best">' + (S.best ? 'Изменить лучшего себя' : 'Описать лучшего себя') + '</a>';
+  }
+  function vBest() {
+    if (!bestDraft) {
+      bestDraft = { items: {}, motto: S.bestMotto || '' };
+      S.spheres.forEach(function (s) { var b = (S.best || {})[s.id]; bestDraft.items[s.id] = { text: b ? (b.text || '') : '' }; });
+    }
+    var rows = ordered(strengthId()).map(function (s) {
+      var it = bestDraft.items[s.id] || (bestDraft.items[s.id] = { text: '' });
+      return '<div class="field" style="padding:12px 0;border-top:1px solid var(--soft-line)"><label class="lbl" for="bt-' + esc(s.id) + '" style="font-size:16px">' + esc(s.name) + (s.id === strengthId() ? TAG : '') + '</label>' +
+        '<input type="text" class="cm" id="bt-' + esc(s.id) + '" data-b="' + esc(s.id) + '" maxlength="120" placeholder="' + esc(BEST_EX[s.id] || 'Каким ты будешь здесь в лучшей форме?') + '" value="' + esc(it.text) + '"></div>';
+    }).join('');
+    return '<header><h1>Я</h1></header>' + segNav('best') +
+      '<section class="card"><h2>Лучший я</h2><p class="small">Это ориентир без цифр и сроков. Вчерашний ты — планка, которую побиваешь каждый день. Лучший ты — направление: каким ты станешь, если каждый день будешь становиться лучше, чем вчера. Опиши себя в каждой сфере.</p></section>' +
+      '<div class="field"><label class="lbl" for="bestMotto">Лучший я — это… (одной фразой)</label><input type="text" id="bestMotto" maxlength="100" placeholder="Например: спокойный, сильный и рядом с близкими" value="' + esc(bestDraft.motto) + '"></div>' +
+      '<section class="card" style="padding:4px 16px 12px;gap:0">' + rows + '</section>' +
+      '<button type="button" class="btn accent" data-act="saveBest">Сохранить</button>';
+  }
+
+  /* ---------- настройки ---------- */
+  function vProfile() {
+    var reset = confirmReset
+      ? '<p class="small" style="color:var(--down);font-weight:700">Точно удалить все итоги? Это нельзя отменить.</p><div class="btnRow"><button type="button" class="btn danger sm" data-act="resetYes">Удалить</button><button type="button" class="btn ghost sm" data-act="resetNo">Отмена</button></div>'
+      : '<button type="button" class="btn danger sm" data-act="reset">Удалить все данные</button>';
+    return '<h1>Настройки</h1>' +
+      '<section class="card"><h2>Мои сферы</h2><p class="small">От 3 до 7.</p>' + spheresEditor('Сохранить сферы') + '</section>' +
+      '<section class="card"><h2>Философия</h2><p class="small">Почему мы сравниваем себя только с собой вчерашним — и почему середины нет.</p><a class="btn ghost sm" href="#idea">Прочитать</a></section>' +
+      '<section class="card"><h2>Напоминания</h2><p class="small">Напоминаний пока нет. Поставь себе вечерний будильник на удобное время.</p></section>' +
+      '<section class="card"><h2>Резервная копия</h2><p class="small">' + (CS && !cloudFailed ? 'Итоги хранятся в облаке Telegram и доступны на всех твоих устройствах. Копия — на всякий случай.' : 'Итоги хранятся только на этом устройстве. Сохрани копию, чтобы не потерять их или перенести на другой телефон.') + '</p>' +
+      '<button type="button" class="btn ghost sm" data-act="backup">Скопировать резервную копию</button>' +
+      '<div class="field"><label class="lbl" for="restore">Восстановить из копии</label><textarea id="restore" rows="3" placeholder="Вставь сюда скопированный текст"></textarea></div>' +
+      '<button type="button" class="btn ghost sm" data-act="restore">Восстановить</button></section>' +
+      '<section class="card"><h2>Данные</h2>' + reset + '</section>';
+  }
+
+  /* ---------- оболочка ---------- */
+  function banners() {
+    var h = '';
+    if (!storageOk) h += '<div class="banner"><span>Браузер не даёт сохранять данные — итоги пропадут после закрытия страницы. Открой приложение в обычном окне браузера.</span></div>';
+    if (S && S.demo) h += '<div class="banner"><span>Это пример с выдуманными данными</span><button type="button" class="btn" data-act="fresh">Начать с чистого листа</button></div>';
+    if (flash) { h += '<p class="flash" role="status">' + esc(flash) + '</p>'; flash = ''; }
+    if (fallbackText) h += '<div class="field"><label class="lbl" for="fallback">Скопируй вручную</label><textarea id="fallback" rows="4" readonly>' + esc(fallbackText) + '</textarea></div>';
+    return h;
+  }
+  function hex(c) { var m = c.match(/\d+/g); if (!m) return null; return '#' + m.slice(0, 3).map(function (x) { return ('0' + Number(x).toString(16)).slice(-2); }).join(''); }
+  function applyTheme() {
+    if (!tg) return;
+    if (tg.colorScheme) document.documentElement.setAttribute('data-theme', tg.colorScheme);
+    try {
+      var bg = hex(getComputedStyle(document.body).backgroundColor);
+      if (bg && tg.isVersionAtLeast('6.1')) { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); }
+      if (bg && tg.isVersionAtLeast('7.10') && tg.setBottomBarColor) tg.setBottomBarColor(hex(getComputedStyle(document.getElementById('tabs')).backgroundColor) || bg);
+    } catch (e) {}
+  }
+  function tgBack(v) {
+    if (!tg || !tg.BackButton || !tg.isVersionAtLeast('6.1')) return;
+    var show = S ? ({ checkin: 1, result: 1, best: 1, idea: 1, strength: 1 }[v] === 1) : (onb === 'setup' || slide > 0);
+    if (show) tg.BackButton.show(); else tg.BackButton.hide();
+  }
+  function onTgBack() {
+    if (!S) { if (onb === 'setup') { onb = 'welcome'; slide = IDEA_N - 1; } else slide = Math.max(0, slide - 1); render(); window.scrollTo(0, 0); return; }
+    var v = view();
+    go({ checkin: 'today', result: 'today', best: 'me', idea: 'profile', strength: keys().length ? 'me' : 'today' }[v] || 'today');
+  }
+  function haptic(kind) {
+    try { if (!tg || !tg.HapticFeedback) return; if (kind === 'tick') tg.HapticFeedback.selectionChanged(); else tg.HapticFeedback.notificationOccurred(kind); } catch (e) {}
+  }
+
+  function render(focusSel) {
+    var app = document.getElementById('app'), tabs = document.getElementById('tabs');
+    var html, showTabs = false, v = view();
+    if (!S) html = banners() + (onb === 'welcome' ? vWelcome() : vSetup());
+    else {
+      if (v === 'result' && !S.entries[today()]) v = 'today';
+      if (v === 'idea') html = vIdea();
+      else if (v === 'strength') html = vStrength();
+      else if (v === 'checkin') html = vCheckin();
+      else if (v === 'result') html = vResult();
+      else { showTabs = true; html = v === 'progress' ? vProgress() : v === 'profile' ? vProfile() : v === 'me' ? vMe() : v === 'best' ? vBest() : vToday(); }
+      html = banners() + html;
+    }
+    app.innerHTML = '<main class="wrap' + (showTabs ? '' : ' noTabs') + '">' + html + '</main>';
+    tabs.hidden = !showTabs;
+    Array.prototype.forEach.call(tabs.querySelectorAll('a'), function (a) {
+      if (a.getAttribute('data-v') === (v === 'best' ? 'me' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (focusSel) { var el = app.querySelector(focusSel); if (el && !el.disabled) el.focus(); }
+    var fb = document.getElementById('fallback'); if (fb) fb.select();
+    tgBack(v);
+  }
+
+  function loadDemo() {
+    var ids = ['body', 'mind', 'work', 'people', 'calm'];
+    var rows = {
+      body:   [1, -1, 1, 1, -1, 1, 1, 1, -1, 1, 1, 1, 1],
+      mind:   [-1, 1, 1, -1, 1, 1, -1, 1, 1, 1, -1, 1, 1],
+      work:   [1, 1, 1, 1, 1, 1, -1, 1, 1, 1, 1, 1, 1],
+      people: [-1, -1, 1, -1, 1, -1, 1, -1, 1, 1, -1, 1, -1],
+      calm:   [1, -1, -1, 1, 1, 1, -1, 1, -1, 1, 1, -1, 1]
+    };
+    var notes = { 1: 'Сходил в зал после работы', 5: 'Закрыл большой проект и погулял с семьёй', 9: 'Прочитал 30 страниц вместо ленты', 10: 'Помирился с братом' };
+    S = { v: 2, demo: true, spheres: ids.map(function (id) { var p = PRESETS.filter(function (x) { return x.id === id; })[0]; return { id: id, name: p.name }; }), entries: {} };
+    S.best = {
+      body: { text: 'Бегаю 10 км и полон энергии' }, mind: { text: 'Читаю книгу в неделю' },
+      work: { text: 'Главные задачи делаю до обеда' }, people: { text: 'Каждую неделю вижусь с близкими' },
+      calm: { text: 'Не срываюсь под стрессом' }
+    };
+    S.bestMotto = 'Спокойный, сильный и рядом с близкими';
+    var k = today();
+    for (var i = 0; i < 13; i++) {
+      var sc = {}; ids.forEach(function (id) { sc[id] = rows[id][i]; });
+      var last = i === 12;
+      S.entries[addDays(k, i - 13)] = {
+        scores: sc, note: notes[i] || '',
+        comments: last ? { people: 'Весь день на работе, никому не написал', work: 'Сдал отчёт вовремя' } : {},
+        plan: last ? { work: 'Сделать главную задачу до обеда', people: 'Позвонить близкому', mind: 'Прочитать 20 страниц' } : {}
+      };
+    }
+    sel = null; persist(); go('today');
+  }
+
+  function copyText(txt, okMsg) {
+    function done() { fallbackText = ''; flash = okMsg; render(); }
+    function fail() { fallbackText = txt; flash = 'Не получилось скопировать автоматически — выдели текст ниже и скопируй вручную.'; render(); }
+    try { navigator.clipboard.writeText(txt).then(done, fail); } catch (e) { fail(); }
+  }
+  function shareText(txt) {
+    var link = 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/' + CONFIG.botUsername) + '&text=' + encodeURIComponent(txt + '\nСоревнуюсь только с собой вчерашним.');
+    try { tg.openTelegramLink(link); } catch (e) { copyText(txt, 'Итог скопирован'); }
+  }
+  function addSphere() {
+    var inp = document.getElementById('newSphere'); if (!inp) return;
+    var name = inp.value.trim().slice(0, 24); if (!name) { inp.focus(); return; }
+    var id = 'c_' + Date.now().toString(36);
+    customs.push({ id: id, name: name, hint: 'своя сфера', custom: true });
+    if (selCount() < 7) sel[id] = true;
+    render('#newSphere');
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var a = b.getAttribute('data-act'), id = b.getAttribute('data-id'), k = today();
+    switch (a) {
+      case 'start': onb = 'setup'; sel = null; render(); window.scrollTo(0, 0); break;
+      case 'toWelcome': onb = 'welcome'; slide = IDEA_N - 1; render(); window.scrollTo(0, 0); break;
+      case 'nextSlide': slide = Math.min(IDEA_N - 1, slide + 1); render(); window.scrollTo(0, 0); break;
+      case 'prevSlide': slide = Math.max(0, slide - 1); render(); window.scrollTo(0, 0); break;
+      case 'skipSlides': slide = IDEA_N - 1; render(); window.scrollTo(0, 0); break;
+      case 'demo': loadDemo(); break;
+      case 'tog':
+        if (sel[id]) delete sel[id]; else if (selCount() < 7) sel[id] = true;
+        render('[data-act="tog"][data-id="' + id + '"]'); break;
+      case 'addSph': addSphere(); break;
+      case 'saveSph': {
+        var spheres = PRESETS.concat(customs).filter(function (p) { return sel[p.id]; }).map(function (p) { return { id: p.id, name: p.name, custom: !!p.custom }; });
+        if (spheres.length < 3 || spheres.length > 7) return;
+        if (!S) { S = { v: 2, demo: false, spheres: spheres, entries: {} }; sel = null; persist(); go('strength'); }
+        else { S.spheres = spheres; sel = null; persist(); flash = 'Сферы сохранены'; render(); }
+        break;
+      }
+      case 'pickStr': strDraft.id = id; render('[data-act="pickStr"][data-id="' + id + '"]'); break;
+      case 'saveStr':
+        if (!strDraft || !strDraft.id) return;
+        S.strengthId = strDraft.id; S.strengthText = String(strDraft.text || '').trim().slice(0, 100);
+        persist(); flash = 'Твоя сила — ' + sphereName(S.strengthId) + '. На ней и будет фокус'; strDraft = null;
+        go(keys().length ? 'me' : 'today'); break;
+      case 'skipStr':
+        S.strengthId = null; S.strengthText = ''; persist(); strDraft = null;
+        flash = 'Хорошо. Через несколько итогов приложение подскажет, в чём ты сильнее всего'; go(keys().length ? 'me' : 'today'); break;
+      case 'setp': case 'setm':
+        draft.scores[id] = a === 'setp' ? 1 : -1; haptic('tick');
+        render('[data-act="' + a + '"][data-id="' + id + '"]'); break;
+      case 'saveDay': {
+        if (S.spheres.some(function (s) { return draft.scores[s.id] !== 1 && draft.scores[s.id] !== -1; })) return;
+        var old = S.entries[k], sc = {}, cm = {};
+        S.spheres.forEach(function (s) { sc[s.id] = draft.scores[s.id]; });
+        for (var cid in draft.comments) { var cv = String(draft.comments[cid] || '').trim(); if (cv) cm[cid] = cv.slice(0, 140); }
+        S.entries[k] = { scores: sc, note: (draft.note || '').trim(), comments: cm, plan: old && old.plan ? old.plan : {} };
+        draft = null; planDraft = null; persist(); haptic('success'); go('result'); break;
+      }
+      case 'sugg': {
+        var opts = STEPS[id] || GENERIC;
+        planDraft[id] = opts[Number(b.getAttribute('data-i'))];
+        render('#pl-' + (window.CSS && CSS.escape ? CSS.escape(id) : id)); break;
+      }
+      case 'savePlan': {
+        var pl = {};
+        for (var pid in planDraft) { var pv = String(planDraft[pid] || '').trim(); if (pv) pl[pid] = pv.slice(0, 100); }
+        S.entries[k].plan = pl; persist();
+        var n = Object.keys(pl).length;
+        flash = n ? 'План на завтра сохранён: ' + n + ' ' + plural(n, 'пункт', 'пункта', 'пунктов') : 'План пустой — заполни хотя бы одну сферу';
+        render(); window.scrollTo(0, 0); break;
+      }
+      case 'saveBest': {
+        var bs = {};
+        S.spheres.forEach(function (s) { var it = bestDraft.items[s.id]; bs[s.id] = { text: it ? String(it.text || '').trim().slice(0, 120) : '' }; });
+        S.best = bs; S.bestMotto = String(bestDraft.motto || '').trim().slice(0, 100);
+        bestDraft = null; persist(); flash = 'Лучший я сохранён'; go('me'); break;
+      }
+      case 'copy': {
+        var t = S.entries[k];
+        var txt = 'Лучший Я: сегодня ' + signed(total(t)) + ' — лучше, чем вчера, в ' + plusCount(t) + ' из ' + count(t) + ' сфер.';
+        if (tg && botReady) shareText(txt); else copyText(txt, 'Итог скопирован'); break;
+      }
+      case 'backup': copyText(JSON.stringify(S), 'Копия скопирована. Сохрани её в заметках или отправь себе в мессенджер'); break;
+      case 'restore': {
+        var ta = document.getElementById('restore'), raw = ta ? ta.value.trim() : '';
+        try {
+          var obj = JSON.parse(raw);
+          if (!obj || !Array.isArray(obj.spheres) || typeof obj.entries !== 'object') throw new Error('bad');
+          S = obj; migrate(); sel = null; persist(); flash = 'Данные восстановлены';
+        } catch (err) { flash = 'Не получилось прочитать копию. Скопируй её целиком и вставь ещё раз.'; }
+        render(); break;
+      }
+      case 'fresh': S = null; persist(); onb = 'setup'; sel = null; draft = null; fallbackText = ''; render(); window.scrollTo(0, 0); break;
+      case 'reset': confirmReset = true; render('[data-act="resetNo"]'); break;
+      case 'resetNo': confirmReset = false; render(); break;
+      case 'resetYes': S = null; persist(); confirmReset = false; onb = 'welcome'; slide = 0; sel = null; draft = null; render(); window.scrollTo(0, 0); break;
+    }
+  });
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (el.id === 'note' && draft) draft.note = el.value;
+    var c = el.getAttribute && el.getAttribute('data-c'); if (c && draft) draft.comments[c] = el.value;
+    var p = el.getAttribute && el.getAttribute('data-p'); if (p && planDraft) planDraft[p] = el.value;
+    var bb = el.getAttribute && el.getAttribute('data-b'); if (bb && bestDraft && bestDraft.items[bb]) bestDraft.items[bb].text = el.value;
+    if (el.id === 'bestMotto' && bestDraft) bestDraft.motto = el.value;
+    if (el.id === 'strengthText' && strDraft) strDraft.text = el.value;
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    if (e.target.id === 'newSphere') { e.preventDefault(); addSphere(); }
+  });
+  window.addEventListener('hashchange', function () {
+    var v = view();
+    if (v !== 'checkin') draft = null;
+    if (v !== 'result') planDraft = null;
+    if (v !== 'best') bestDraft = null;
+    if (v !== 'strength') strDraft = null;
+    if (v !== 'profile') { sel = null; confirmReset = false; }
+    fallbackText = '';
+    render(); window.scrollTo(0, 0);
+  });
+
+  function valid() { if (S && (!Array.isArray(S.spheres) || typeof S.entries !== 'object')) S = null; if (S && migrate()) persist(); }
+  if (tg) {
+    try { tg.ready(); tg.expand(); } catch (e) {}
+    try { tg.onEvent('themeChanged', applyTheme); } catch (e) {}
+    try { if (tg.BackButton) tg.BackButton.onClick(onTgBack); } catch (e) {}
+  }
+  S = load(); valid();
+  render(); applyTheme();
+  if (CS) cloudLoad(function () { valid(); render(); applyTheme(); });
+})();
+</script>
+</body>
+</html>
