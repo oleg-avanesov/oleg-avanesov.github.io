@@ -379,9 +379,9 @@ textarea{resize:vertical;min-height:72px}
     var s = S.spheres.filter(function (x) { return x.id === id; })[0];
     if (s) return s.name;
     var p = PRESETS.filter(function (x) { return x.id === id; })[0];
-    return p ? p.name : 'Сфера';
+    return p ? p.name : 'Приоритет';
   }
-  function hintOf(s) { var p = PRESETS.filter(function (x) { return x.id === s.id; })[0]; return p ? p.hint : 'своя сфера'; }
+  function hintOf(s) { var p = PRESETS.filter(function (x) { return x.id === s.id; })[0]; return p ? p.hint : 'свой приоритет'; }
   function keys() { return Object.keys(S.entries).sort(); }
   function total(e) { var t = 0; for (var id in e.scores) t += e.scores[id]; return t; }
   function count(e) { return Object.keys(e.scores).length; }
@@ -450,7 +450,7 @@ textarea{resize:vertical;min-height:72px}
       '<p>Честное сравнение: тот же человек, те же обстоятельства, только на день позже. Ты сам решаешь, что считать победой, и каждая победа — настоящая. День за днём они складываются в путь.</p></div>';
     if (i === 2) return '<h1>Середины нет</h1>' +
       '<p class="quote">Всё — и мы тоже — либо развивается, либо деградирует.</p>' +
-      '<p class="lead">Поэтому здесь нет шкал и рекордов в цифрах — сколько отжался, за сколько пробежал. По каждой сфере жизни только один вопрос: стал ли я сегодня лучше, чем вчера?</p>' +
+      '<p class="lead">Поэтому здесь нет шкал и рекордов в цифрах — сколько отжался, за сколько пробежал. По каждому приоритету только один вопрос: стал ли я сегодня лучше, чем вчера?</p>' +
       '<div class="pmDemo"><div class="pmCard up"><b>+1</b><span>Сделал зарядку — даже такую же, как вчера. Ты стал лучше: на один день сильнее.</span></div>' +
       '<div class="pmCard down"><b>−1</b><span>Не сделал. Без неё ты стал хуже, чем вчера.</span></div></div>';
     if (i === 3) return '<h1>Стань лучшим в мире — в своём</h1>' +
@@ -460,9 +460,9 @@ textarea{resize:vertical;min-height:72px}
       '<p class="small">Даже 1% в день за год складывается в рост в 37 раз. Так работает сложный процент — и так работают маленькие ежедневные шаги.</p>';
     return '<h1>Как это работает</h1>' +
       '<ol class="how">' +
-      '<li><b>1</b><span>Выбери сферы жизни, которые для тебя важны</span></li>' +
+      '<li><b>1</b><span>Выбери приоритеты — то, в чём хочешь становиться лучше</span></li>' +
       '<li><b>2</b><span>Назови, в чём ты силён, — на это будет фокус</span></li>' +
-      '<li><b>3</b><span>Каждый вечер по каждой сфере: +1 — стал лучше, чем вчера, или −1 — стал хуже</span></li>' +
+      '<li><b>3</b><span>Каждый вечер по каждому приоритету: +1 — стал лучше, чем вчера, или −1 — стал хуже</span></li>' +
       '<li><b>4</b><span>Опиши лучшего себя — направление, куда расти</span></li>' +
       '</ol>' +
       '<section class="card"><h2>Правила</h2><ul class="rules">' +
@@ -503,7 +503,7 @@ textarea{resize:vertical;min-height:72px}
     sel = {};
     var ids = S ? S.spheres.map(function (s) { return s.id; }) : ['body', 'mind', 'work', 'people', 'calm'];
     ids.forEach(function (id) { sel[id] = true; });
-    customs = S ? S.spheres.filter(function (s) { return s.custom; }).map(function (s) { return { id: s.id, name: s.name, hint: 'своя сфера', custom: true }; }) : [];
+    customs = S ? S.spheres.filter(function (s) { return s.custom; }).map(function (s) { return { id: s.id, name: s.name, hint: 'свой приоритет', custom: true }; }) : [];
   }
   function selCount() { return Object.keys(sel).filter(function (k) { return sel[k]; }).length; }
   function spheresEditor(saveLabel) {
@@ -566,16 +566,16 @@ textarea{resize:vertical;min-height:72px}
           : tt < 0 ? '<div class="tip neg"><p>Сегодня в минусе. ' + cap(pw) + ' было ' + signed(pt) + '. Завтра — новый шаг.</p></div>'
           : '<div class="tip"><p>Сегодня ровно: сколько вложил, столько упустил. ' + cap(pw) + ' было ' + signed(pt) + '.</p></div>';
       } else tip = '<div class="tip"><p>Первый итог сохранён. Дальше каждый день — шаг вперёд или шаг назад.</p></div>';
-      hero = '<section class="card"><p class="eyebrow">Сегодня</p><div class="bigrow"><span class="big">' + signed(tt) + '</span><span class="of">' + plusCount(t) + ' из ' + count(t) + ' сфер в развитии</span></div>' + tip + stats + '</section>';
+      hero = '<section class="card"><p class="eyebrow">Сегодня</p><div class="bigrow"><span class="big">' + signed(tt) + '</span><span class="of">' + plusCount(t) + ' из ' + count(t) + ' приоритетов в развитии</span></div>' + tip + stats + '</section>';
     } else if (p) {
       var pt2 = total(p.e);
-      hero = '<section class="card"><p class="eyebrow">' + cap(pw) + '</p><div class="bigrow"><span class="big">' + signed(pt2) + '</span><span class="of">' + plusCount(p.e) + ' из ' + count(p.e) + ' сфер в развитии</span></div>' +
-        '<div class="tip">' + ICON_UP + '<p>Сегодня каждая сфера — шаг вперёд или шаг назад. Стоять на месте нельзя.</p></div>' +
+      hero = '<section class="card"><p class="eyebrow">' + cap(pw) + '</p><div class="bigrow"><span class="big">' + signed(pt2) + '</span><span class="of">' + plusCount(p.e) + ' из ' + count(p.e) + ' приоритетов в развитии</span></div>' +
+        '<div class="tip">' + ICON_UP + '<p>Сегодня каждый приоритет — шаг вперёд или шаг назад. Стоять на месте нельзя.</p></div>' +
         (sid ? '<p class="small">Твоя сила — ' + esc(sphereName(sid)) + ': ' + (st ? '+1 уже ' + days(st) + ' подряд. Не прерывай.' : 'верни её сегодня в плюс.') + '</p>' : '') +
         stats + '</section>';
     } else {
       hero = '<section class="card"><p class="eyebrow">Начало</p><h2 style="font-size:22px">Вечером подведи первый итог</h2>' +
-        '<p class="small">По каждой сфере ответишь на один вопрос: стал ли ты сегодня в ней лучше, чем вчера? +1 или −1. Это займёт минуту.</p></section>';
+        '<p class="small">По каждому приоритету ответишь на один вопрос: стал ли ты сегодня в нём лучше, чем вчера? +1 или −1. Это займёт минуту.</p></section>';
     }
     var planRows = [];
     if (p && p.e.plan) ordered(sid).forEach(function (s) { if (p.e.plan[s.id]) planRows.push('<div class="prow"><b>' + esc(s.name) + '</b><p>' + esc(p.e.plan[s.id]) + '</p></div>'); });
@@ -586,7 +586,7 @@ textarea{resize:vertical;min-height:72px}
       var v = src && s.id in src.scores ? src.scores[s.id] : null;
       return '<div class="row"><span class="name">' + esc(s.name) + (s.id === sid ? TAG : '') + '</span>' + weekDots(s.id, k) + (shownKey ? pmChip(v) : '') + '</div>';
     }).join('');
-    var list = '<section class="card" style="gap:6px"><div class="listHead"><h2>Сферы</h2><span class="eyebrow">7 дней' + (shownKey ? ' · ' + (t ? 'сегодня' : pw) : '') + '</span></div><div class="list">' + rows + '</div></section>';
+    var list = '<section class="card" style="gap:6px"><div class="listHead"><h2>Приоритеты</h2><span class="eyebrow">7 дней' + (shownKey ? ' · ' + (t ? 'сегодня' : pw) : '') + '</span></div><div class="list">' + rows + '</div></section>';
     var cta = t ? '<a class="btn ghost" href="#checkin">Изменить итог</a>' : '<a class="btn primary" href="#checkin">Подвести итог дня</a>';
     var bestCta = !S.best ? '<section class="card"><h2>Каким ты хочешь быть?</h2><p class="small">Опиши лучшего себя — направление, к которому ведёт каждый +1.</p><a class="btn ghost sm" href="#best">Описать лучшего себя</a></section>' : '';
     return '<header><p class="eyebrow">' + fmtLong(k) + '</p><h1 style="margin-top:4px">Сегодня</h1></header>' + hero + planCard + cta + list + bestCta;
@@ -621,7 +621,7 @@ textarea{resize:vertical;min-height:72px}
       '<section class="card" style="padding:4px 16px;gap:0">' + rows + '</section>' +
       '<div class="field"><label class="lbl" for="note">Что сегодня получилось лучше всего?</label>' +
       '<textarea id="note" rows="2" maxlength="300" placeholder="Например: позвонил маме, а не откладывал">' + esc(draft.note) + '</textarea></div>' +
-      '<button type="button" class="btn accent" data-act="saveDay"' + (left ? ' disabled' : '') + '>' + (left ? 'Отметь все сферы — осталось ' + left : 'Сохранить итог') + '</button>';
+      '<button type="button" class="btn accent" data-act="saveDay"' + (left ? ' disabled' : '') + '>' + (left ? 'Отметь все приоритеты — осталось ' + left : 'Сохранить итог') + '</button>';
   }
 
   /* ---------- результат ---------- */
@@ -636,7 +636,7 @@ textarea{resize:vertical;min-height:72px}
     if (sRecord) extra.push('рекорд серии в силе — ' + days(sSt) + '!');
     var title = !p ? 'Первый итог сохранён' : tt > 0 ? 'Сегодня ты лучше, чем вчера' : tt < 0 ? 'Сегодня ты откатился' : 'Сегодня ровно';
     hero = '<section class="hero' + (tt > 0 ? '' : ' flat') + '"><span class="huge"' + (tt < 0 ? ' style="color:var(--down)"' : '') + '>' + signed(tt) + '</span><h1>' + title + '</h1>' +
-      '<p class="sub">' + plus + ' из ' + n + ' сфер в развитии · ' + extra.join(' · ') + '</p>' +
+      '<p class="sub">' + plus + ' из ' + n + ' приоритетов в развитии · ' + extra.join(' · ') + '</p>' +
       (tt < 0 ? '<p class="sub" style="margin-top:4px">Один день ничего не решает. Посмотри, что ушло в минус, и выбери шаг на завтра.</p>' : '') +
       (!p ? '<p class="sub" style="margin-top:4px">Завтра увидишь, стал ли ты лучше.</p>' : '') + '</section>';
     var up = [], down = [];
@@ -664,7 +664,7 @@ textarea{resize:vertical;min-height:72px}
         '<input type="text" id="pl-' + esc(id) + '" data-p="' + esc(id) + '" maxlength="100" placeholder="Что сделаешь завтра?" value="' + esc(planDraft[id] || '') + '">' +
         '<div class="chips">' + sugg + '</div></div>';
     }).join('');
-    var planCard = '<section class="card"><h2>План на завтра</h2><p class="small">Начни с силы — её развиваем. Для сфер в минусе — шаг, чтобы вернуть их в плюс. Остальное по желанию. Утром план будет на главном экране.</p>' +
+    var planCard = '<section class="card"><h2>План на завтра</h2><p class="small">Начни с силы — её развиваем. Для приоритетов в минусе — шаг, чтобы вернуть их в плюс. Остальное по желанию. Утром план будет на главном экране.</p>' +
       '<div class="plist">' + blocks + '</div><button type="button" class="btn accent" data-act="savePlan">Сохранить план</button></section>';
     return '<p class="eyebrow">Итог ' + fmtShort(k) + '</p>' + hero + groups + planCard +
       '<div class="btnRow"><button type="button" class="btn ghost" data-act="copy">' + (tg && botReady ? 'Поделиться в Telegram' : 'Скопировать итог') + '</button><a class="btn primary" href="#progress">Смотреть динамику</a></div>' +
@@ -707,7 +707,7 @@ textarea{resize:vertical;min-height:72px}
         '<span class="small" style="display:block;font-size:12px;font-weight:600">' + (cur ? '+1 уже ' + days(cur) + ' подряд' : 'серии сейчас нет') + '</span></span>' +
         '<span class="score" style="font-size:15px">' + (sh ? '<span class="t-up">' + sh.plus + '</span> из ' + sh.n : '—') + '</span></div>';
     }).join('');
-    var rowsCard = '<section class="card" style="gap:4px"><div class="listHead"><h2>Сферы за 14 дней</h2><span class="eyebrow">дней с +1</span></div><div class="list">' + rows + '</div></section>';
+    var rowsCard = '<section class="card" style="gap:4px"><div class="listHead"><h2>Приоритеты за 14 дней</h2><span class="eyebrow">дней с +1</span></div><div class="list">' + rows + '</div></section>';
     function cms(e) { return e.comments ? S.spheres.filter(function (s) { return e.comments[s.id]; }) : []; }
     var wins = keys().reverse().filter(function (x) { return S.entries[x].note || cms(S.entries[x]).length; }).slice(0, 7);
     var winsCard = wins.length ? '<section class="card" style="gap:4px"><h2>Дневник</h2><div class="wins">' +
@@ -787,7 +787,7 @@ textarea{resize:vertical;min-height:72px}
       strongCard = '<section class="card stepCard"><p class="eyebrow">Твоя сила' + (S.strengthId ? ' — по твоему мнению' : ' — по твоим итогам') + '</p><p class="stepText">' + esc(sphereName(sid)) + '</p>' +
         (S.strengthId && S.strengthText ? '<p class="motto" style="font-size:15px">«' + esc(S.strengthText) + '»</p>' : '') +
         '<p class="small">' + (sh0 ? '+1 в ' + sh0.plus + ' из ' + sh0.n + ' дней · рекорд серии ' + days(bs) + '. ' : '') + 'Пойми, в чём ты лучше всего из того, что ты есть, — и стань в этом лучшим в мире.</p>' +
-        (S.strengthId && auto && auto.id !== sid ? '<div class="tip"><p>Чаще всего +1 у тебя в сфере «' + esc(sphereName(auto.id)) + '» (' + auto.plus + ' из ' + auto.n + '). Может, это тоже твоя сила?</p></div>' : '') +
+        (S.strengthId && auto && auto.id !== sid ? '<div class="tip"><p>Чаще всего +1 у тебя в приоритете «' + esc(sphereName(auto.id)) + '» (' + auto.plus + ' из ' + auto.n + '). Может, это тоже твоя сила?</p></div>' : '') +
         '<a class="btn ghost sm" href="#strength">' + (S.strengthId ? 'Изменить' : 'Выбрать самому') + '</a></section>';
     } else strongCard = '<section class="card"><h2>В чём ты силён?</h2><p class="small">Выбери свою силу — на ней будет фокус.</p><a class="btn ghost sm" href="#strength">Выбрать силу</a></section>';
     var rows = ordered(sid).map(function (s) {
@@ -812,7 +812,7 @@ textarea{resize:vertical;min-height:72px}
         '<input type="text" class="cm" id="bt-' + esc(s.id) + '" data-b="' + esc(s.id) + '" maxlength="120" placeholder="' + esc(BEST_EX[s.id] || 'Каким ты будешь здесь в лучшей форме?') + '" value="' + esc(it.text) + '"></div>';
     }).join('');
     return '<header><h1>Я</h1></header>' + segNav('best') +
-      '<section class="card"><h2>Лучший я</h2><p class="small">Это ориентир без цифр и сроков. Вчерашний ты — планка, которую побиваешь каждый день. Лучший ты — направление: каким ты станешь, если каждый день будешь становиться лучше, чем вчера. Опиши себя в каждой сфере.</p></section>' +
+      '<section class="card"><h2>Лучший я</h2><p class="small">Это ориентир без цифр и сроков. Вчерашний ты — планка, которую побиваешь каждый день. Лучший ты — направление: каким ты станешь, если каждый день будешь становиться лучше, чем вчера. Опиши себя в каждом приоритете.</p></section>' +
       '<div class="field"><label class="lbl" for="bestMotto">Лучший я — это… (одной фразой)</label><input type="text" id="bestMotto" maxlength="100" placeholder="Например: спокойный, сильный и рядом с близкими" value="' + esc(bestDraft.motto) + '"></div>' +
       '<section class="card" style="padding:4px 16px 12px;gap:0">' + rows + '</section>' +
       '<button type="button" class="btn accent" data-act="saveBest">Сохранить</button>';
@@ -935,7 +935,7 @@ textarea{resize:vertical;min-height:72px}
     var inp = document.getElementById('newSphere'); if (!inp) return;
     var name = inp.value.trim().slice(0, 24); if (!name) { inp.focus(); return; }
     var id = 'c_' + Date.now().toString(36);
-    customs.push({ id: id, name: name, hint: 'своя сфера', custom: true });
+    customs.push({ id: id, name: name, hint: 'свой приоритет', custom: true });
     if (selCount() < 7) sel[id] = true;
     render('#newSphere');
   }
@@ -995,7 +995,7 @@ textarea{resize:vertical;min-height:72px}
         for (var pid in planDraft) { var pv = String(planDraft[pid] || '').trim(); if (pv) pl[pid] = pv.slice(0, 100); }
         S.entries[k].plan = pl; persist();
         var n = Object.keys(pl).length;
-        flash = n ? 'План на завтра сохранён: ' + n + ' ' + plural(n, 'пункт', 'пункта', 'пунктов') : 'План пустой — заполни хотя бы одну сферу';
+        flash = n ? 'План на завтра сохранён: ' + n + ' ' + plural(n, 'пункт', 'пункта', 'пунктов') : 'План пустой — заполни хотя бы один приоритет';
         render(); window.scrollTo(0, 0); break;
       }
       case 'saveBest': {
@@ -1006,7 +1006,7 @@ textarea{resize:vertical;min-height:72px}
       }
       case 'copy': {
         var t = S.entries[k];
-        var txt = 'Лучший Я: сегодня ' + signed(total(t)) + ' — лучше, чем вчера, в ' + plusCount(t) + ' из ' + count(t) + ' сфер.';
+        var txt = 'Лучший Я: сегодня ' + signed(total(t)) + ' — лучше, чем вчера, в ' + plusCount(t) + ' из ' + count(t) + ' приоритетов.';
         if (tg && botReady) shareText(txt); else copyText(txt, 'Итог скопирован'); break;
       }
       case 'backup': copyText(JSON.stringify(S), 'Копия скопирована. Сохрани её в заметках или отправь себе в мессенджер'); break;
