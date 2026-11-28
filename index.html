@@ -16,20 +16,20 @@ img{max-width:100%}
 :root{
   --bg:#F5F6F4; --surface:#FFFFFF; --ink:#12171D; --muted:#5A6370; --line:#E3E6EA; --soft-line:#EEF0F2;
   --accent:#0A7B5A; --accent-ink:#FFFFFF; --accent-soft:#E3F3EC; --accent-soft-ink:#0B5C44;
-  --down:#A8501A; --down-soft:#FBEDE3; --down-soft-ink:#7A3A12; --bar:#C9CED6;
+  --down:#A8501A; --down-soft:#FBEDE3; --down-soft-ink:#7A3A12; --bar:#C9CED6; --warn-soft:#F7EDA8; --warn-ink:#4A3D00; --up-row:#E3F3EC;
   --inverse:#12171D; --inverse-ink:#FFFFFF; --inverse-muted:#B7BEC8;
   --font:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0F1316; --surface:#182026; --ink:#E8ECEF; --muted:#9AA4AE; --line:#2A333B; --soft-line:#222A31;
   --accent:#3CC195; --accent-ink:#06251B; --accent-soft:#14352B; --accent-soft-ink:#8FE0C0;
-  --down:#F0A06A; --down-soft:#3A2418; --down-soft-ink:#F4C09C; --bar:#3A444D;
+  --down:#F0A06A; --down-soft:#3A2418; --down-soft-ink:#F4C09C; --bar:#3A444D; --warn-soft:#3D3714; --warn-ink:#F2E08A; --up-row:#14352B;
   --inverse:#E8ECEF; --inverse-ink:#0F1316; --inverse-muted:#4A545D; color-scheme:dark;
 }}
 :root[data-theme="dark"]{
   --bg:#0F1316; --surface:#182026; --ink:#E8ECEF; --muted:#9AA4AE; --line:#2A333B; --soft-line:#222A31;
   --accent:#3CC195; --accent-ink:#06251B; --accent-soft:#14352B; --accent-soft-ink:#8FE0C0;
-  --down:#F0A06A; --down-soft:#3A2418; --down-soft-ink:#F4C09C; --bar:#3A444D;
+  --down:#F0A06A; --down-soft:#3A2418; --down-soft-ink:#F4C09C; --bar:#3A444D; --warn-soft:#3D3714; --warn-ink:#F2E08A; --up-row:#14352B;
   --inverse:#E8ECEF; --inverse-ink:#0F1316; --inverse-muted:#4A545D; color-scheme:dark;
 }
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;-webkit-font-smoothing:antialiased}
@@ -202,6 +202,18 @@ textarea{resize:vertical;min-height:72px}
 .dchart i.zero{height:3px;background:var(--muted)}
 .dchart i.today{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ink)}
 .srow .info .tag{display:inline-block;margin-top:0;font-size:11px;color:var(--accent-soft-ink)}
+.stickyCta{position:sticky;bottom:0;z-index:4;display:flex;flex-direction:column;gap:8px;padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);margin-top:8px}
+.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.periods{display:flex;flex-wrap:wrap;gap:8px}
+.dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dates input{box-sizing:border-box;width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface)}
+.sumCard{background:var(--surface);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.sumRow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:0 16px;border-radius:12px;font-size:18px;font-weight:700}
+.sumRow.up{background:var(--up-row);color:var(--accent-soft-ink)}
+.sumRow.zero{background:var(--soft-line);color:var(--ink)}
+.sumRow.neg{background:var(--warn-soft);color:var(--warn-ink)}
+.sumRow b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.sumRow span{min-width:0;overflow-wrap:anywhere}
 .pmDemo{display:flex;flex-direction:column;gap:10px}
 .pmCard{display:flex;gap:14px;align-items:center;border-radius:16px;padding:14px 16px}
 .pmCard b{font-size:28px;font-weight:800;flex:none;min-width:48px}
@@ -265,7 +277,7 @@ textarea{resize:vertical;min-height:72px}
 
   var S = null, storageOk = true, onb = 'welcome', sel = null, customs = [], draft = null;
   var confirmReset = false, flash = '', fallbackText = '', planDraft = null, bestDraft = null, strDraft = null;
-  var IDEA_N = 5, slide = 0;
+  var IDEA_N = 5, slide = 0, intro = true, period = '30', pFrom = '', pTo = '';
 
   /* ---------- Telegram ---------- */
   var tg = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) ? window.Telegram.WebApp : null;
@@ -417,7 +429,7 @@ textarea{resize:vertical;min-height:72px}
 
   function view() {
     var h = (location.hash || '').slice(1);
-    return ['today', 'checkin', 'result', 'progress', 'profile', 'me', 'best', 'idea', 'strength'].indexOf(h) >= 0 ? h : 'today';
+    return ['today', 'checkin', 'result', 'progress', 'profile', 'me', 'best', 'idea', 'strength', 'total'].indexOf(h) >= 0 ? h : 'today';
   }
   function go(v) { if (location.hash === '#' + v) { render(); window.scrollTo(0, 0); } else location.hash = v; }
 
@@ -471,6 +483,14 @@ textarea{resize:vertical;min-height:72px}
         ? '<button type="button" class="btn primary" data-act="start">Начать</button><button type="button" class="btn ghost" data-act="demo">Посмотреть на примере</button>'
         : '<button type="button" class="btn primary" data-act="nextSlide">Дальше</button><button type="button" class="btn quiet" data-act="skipSlides">Пропустить</button>');
   }
+  function vIntro() {
+    var parts = []; for (var i = 0; i < IDEA_N; i++) parts.push('<section class="ideaSec">' + idea(i) + '</section>');
+    var cta = S
+      ? '<button type="button" class="btn primary" data-act="introNext">Дальше</button><button type="button" class="btn quiet" data-act="introHide">Больше не показывать</button>'
+      : '<button type="button" class="btn primary" data-act="introNext">Начать</button><button type="button" class="btn ghost" data-act="demo">Посмотреть на примере</button>';
+    return '<p class="eyebrow">Философия</p>' + parts.join('<hr style="border:0;border-top:1px solid var(--line);width:100%;margin:8px 0">') +
+      '<div class="stickyCta">' + cta + '</div>';
+  }
   function vIdea() {
     var parts = []; for (var i = 0; i < IDEA_N; i++) parts.push('<section class="ideaSec">' + idea(i) + '</section>');
     return '<div class="head"><a class="back" href="#profile" aria-label="Назад">' + ICON_BACK + '</a><h1 style="font-size:22px">Философия</h1></div>' +
@@ -492,17 +512,17 @@ textarea{resize:vertical;min-height:72px}
     var picks = all.map(function (p) {
       return '<button type="button" class="pick" data-act="tog" data-id="' + esc(p.id) + '" aria-pressed="' + (sel[p.id] ? 'true' : 'false') + '"><b>' + esc(p.name) + '</b><small>' + esc(p.hint) + '</small></button>';
     }).join('');
-    return '<div class="grid2" role="group" aria-label="Сферы жизни">' + picks + '</div>' +
-      '<div class="field"><label class="lbl" for="newSphere">Своя сфера</label>' +
+    return '<div class="grid2" role="group" aria-label="Мои приоритеты">' + picks + '</div>' +
+      '<div class="field"><label class="lbl" for="newSphere">Свой приоритет</label>' +
       '<div class="inline"><input type="text" id="newSphere" maxlength="24" placeholder="Например: Английский"><button type="button" class="btn ghost sm" data-act="addSph">Добавить</button></div></div>' +
       '<p class="small" aria-live="polite" style="text-align:center;font-weight:700;' + (ok ? '' : 'color:var(--down)') + '">' +
-      (n < 3 ? 'Выбери хотя бы 3 сферы' : n > 7 ? 'Не больше 7 сфер' : 'Выбрано: ' + n + ' из 7') + '</p>' +
+      (n < 3 ? 'Выбери хотя бы 3 приоритета' : n > 7 ? 'Не больше 7 приоритетов' : 'Выбрано: ' + n + ' из 7') + '</p>' +
       '<button type="button" class="btn primary" data-act="saveSph"' + (ok ? '' : ' disabled') + '>' + saveLabel + '</button>';
   }
   function vSetup() {
     return '<div class="head"><button type="button" class="back" data-act="toWelcome" aria-label="Назад" style="background:none;border:0;cursor:pointer">' + ICON_BACK + '</button></div>' +
-      '<h1>Что для тебя важно?</h1>' +
-      '<p class="lead">Выбери от 3 до 7 сфер. Каждый вечер по каждой ответишь на один вопрос: стал ли ты в ней лучше, чем вчера? Список можно поменять в настройках.</p>' +
+      '<h1>Мои приоритеты</h1>' +
+      '<p class="lead">Выбери от 3 до 7 приоритетов — того, в чём хочешь становиться лучше. Каждый вечер по каждому ответишь на один вопрос: стал ли ты в этом лучше, чем вчера? Список можно поменять в настройках.</p>' +
       spheresEditor('Готово');
   }
   function vStrength() {
@@ -701,7 +721,52 @@ textarea{resize:vertical;min-height:72px}
 
   /* ---------- я / лучший я ---------- */
   function segNav(v) {
-    return '<nav class="seg" aria-label="Раздел «Я»"><a href="#me"' + (v === 'me' ? ' aria-current="page"' : '') + '>Я сегодня</a><a href="#best"' + (v === 'best' ? ' aria-current="page"' : '') + '>Лучший я</a></nav>';
+    return '<nav class="seg three" aria-label="Раздел «Я»"><a href="#me"' + (v === 'me' ? ' aria-current="page"' : '') + '>Я сегодня</a><a href="#total"' + (v === 'total' ? ' aria-current="page"' : '') + '>Итого</a><a href="#best"' + (v === 'best' ? ' aria-current="page"' : '') + '>Лучший я</a></nav>';
+  }
+  function periodRange() {
+    var k = today(), ks = keys();
+    if (period === '7') return { from: addDays(k, -6), to: k, label: 'за 7 дней' };
+    if (period === '30') return { from: addDays(k, -29), to: k, label: 'за 30 дней' };
+    if (period === '90') return { from: addDays(k, -89), to: k, label: 'за 3 месяца' };
+    if (period === 'all') return { from: ks.length ? ks[0] : k, to: k, label: 'за всё время' };
+    var f = pFrom || (ks.length ? ks[0] : k), t = pTo || k;
+    if (f > t) { var x = f; f = t; t = x; }
+    return { from: f, to: t, label: 'за выбранный период' };
+  }
+  function vTotal() {
+    var head = '<header><h1>Я</h1></header>' + segNav('total');
+    var opts = [['7', '7 дней'], ['30', '30 дней'], ['90', '3 месяца'], ['all', 'Всё время'], ['custom', 'Свой период']];
+    var chips = opts.map(function (o) { return '<button type="button" class="sugg" data-act="period" data-id="' + o[0] + '" aria-pressed="' + (period === o[0] ? 'true' : 'false') + '">' + o[1] + '</button>'; }).join('');
+    var r = periodRange();
+    var dates = period === 'custom'
+      ? '<div class="dates"><div class="field"><label class="lbl" for="pFrom">С</label><input type="date" id="pFrom" value="' + esc(r.from) + '" max="' + today() + '"></div>' +
+        '<div class="field"><label class="lbl" for="pTo">По</label><input type="date" id="pTo" value="' + esc(r.to) + '" max="' + today() + '"></div></div>'
+      : '';
+    var inRange = keys().filter(function (x) { return x >= r.from && x <= r.to; });
+    var top = '<section class="card"><h2>Период</h2><div class="periods" role="group" aria-label="Период">' + chips + '</div>' + dates + '</section>';
+    if (!inRange.length) return head + top + '<section class="card"><h2>За этот период итогов нет</h2><p class="small">Выбери другой период или подведи итог дня.</p></section>';
+    var sums = S.spheres.map(function (s) {
+      var t = 0, n = 0;
+      inRange.forEach(function (x) { var e = S.entries[x]; if (s.id in e.scores) { t += e.scores[s.id]; n++; } });
+      return { id: s.id, name: s.name, t: t, n: n };
+    }).filter(function (x) { return x.n > 0; });
+    var sid = strengthId(), all = 0; sums.forEach(function (x) { all += x.t; });
+    var pos = sums.filter(function (x) { return x.t > 0; }).sort(function (a, b) { return b.t - a.t; });
+    var zero = sums.filter(function (x) { return x.t === 0; });
+    var neg = sums.filter(function (x) { return x.t < 0; }).sort(function (a, b) { return a.t - b.t; });
+    function row(x, cls) {
+      var name = '<span>' + esc(x.name) + (x.id === sid ? TAG : '') + '</span>', num = '<b>' + signed(x.t) + '</b>';
+      return '<div class="sumRow ' + cls + '">' + (cls === 'neg' ? num + name : name + num) + '</div>';
+    }
+    var card = '<section class="sumCard" aria-label="Итого ' + r.label + '">' +
+      '<p class="eyebrow">' + fmtShort(r.from) + ' – ' + fmtShort(r.to) + ' · ' + days(inRange.length) + ' с итогом</p>' +
+      '<div class="bigrow"><span class="big">' + signed(all) + '</span><span class="of">итого ' + r.label + '</span></div>' +
+      (pos.length ? '<p class="eyebrow" style="font-size:12px;font-weight:700;letter-spacing:.06em">РАСТЁТ</p>' + pos.map(function (x) { return row(x, 'up'); }).join('') : '') +
+      (zero.length ? '<p class="eyebrow" style="font-size:12px;font-weight:700;letter-spacing:.06em">НА МЕСТЕ</p>' + zero.map(function (x) { return row(x, 'zero'); }).join('') : '') +
+      (neg.length ? '<p class="eyebrow" style="font-size:12px;font-weight:700;letter-spacing:.06em">ТЯНЕТ ВНИЗ</p>' + neg.map(function (x) { return row(x, 'neg'); }).join('') : '') +
+      '</section>';
+    var hint = neg.length ? '<p class="small">Жёлтым — то, что за этот период чаще уходило в минус. С этого стоит начать план на завтра.</p>' : '';
+    return head + top + card + hint;
   }
   function vMe() {
     var k = today(), ks = keys();
@@ -759,8 +824,9 @@ textarea{resize:vertical;min-height:72px}
       ? '<p class="small" style="color:var(--down);font-weight:700">Точно удалить все итоги? Это нельзя отменить.</p><div class="btnRow"><button type="button" class="btn danger sm" data-act="resetYes">Удалить</button><button type="button" class="btn ghost sm" data-act="resetNo">Отмена</button></div>'
       : '<button type="button" class="btn danger sm" data-act="reset">Удалить все данные</button>';
     return '<h1>Настройки</h1>' +
-      '<section class="card"><h2>Мои сферы</h2><p class="small">От 3 до 7.</p>' + spheresEditor('Сохранить сферы') + '</section>' +
-      '<section class="card"><h2>Философия</h2><p class="small">Почему мы сравниваем себя только с собой вчерашним — и почему середины нет.</p><a class="btn ghost sm" href="#idea">Прочитать</a></section>' +
+      '<section class="card"><h2>Мои приоритеты</h2><p class="small">От 3 до 7.</p>' + spheresEditor('Сохранить приоритеты') + '</section>' +
+      '<section class="card"><h2>Философия</h2><p class="small">Почему мы сравниваем себя только с собой вчерашним — и почему середины нет.</p><a class="btn ghost sm" href="#idea">Прочитать</a>' +
+      '<button type="button" class="btn ghost sm" data-act="introToggle">' + (S.skipIntro ? 'Показывать при открытии приложения' : 'Не показывать при открытии приложения') + '</button></section>' +
       '<section class="card"><h2>Напоминания</h2><p class="small">Напоминаний пока нет. Поставь себе вечерний будильник на удобное время.</p></section>' +
       '<section class="card"><h2>Резервная копия</h2><p class="small">' + (CS && !cloudFailed ? 'Итоги хранятся в облаке Telegram и доступны на всех твоих устройствах. Копия — на всякий случай.' : 'Итоги хранятся только на этом устройстве. Сохрани копию, чтобы не потерять их или перенести на другой телефон.') + '</p>' +
       '<button type="button" class="btn ghost sm" data-act="backup">Скопировать резервную копию</button>' +
@@ -790,13 +856,13 @@ textarea{resize:vertical;min-height:72px}
   }
   function tgBack(v) {
     if (!tg || !tg.BackButton || !tg.isVersionAtLeast('6.1')) return;
-    var show = S ? ({ checkin: 1, result: 1, best: 1, idea: 1, strength: 1 }[v] === 1) : (onb === 'setup' || slide > 0);
+    var show = intro ? false : S ? ({ checkin: 1, result: 1, best: 1, idea: 1, strength: 1 }[v] === 1) : true;
     if (show) tg.BackButton.show(); else tg.BackButton.hide();
   }
   function onTgBack() {
-    if (!S) { if (onb === 'setup') { onb = 'welcome'; slide = IDEA_N - 1; } else slide = Math.max(0, slide - 1); render(); window.scrollTo(0, 0); return; }
+    if (!S) { intro = true; render(); window.scrollTo(0, 0); return; }
     var v = view();
-    go({ checkin: 'today', result: 'today', best: 'me', idea: 'profile', strength: keys().length ? 'me' : 'today' }[v] || 'today');
+    go({ checkin: 'today', result: 'today', best: 'me', total: 'me', idea: 'profile', strength: keys().length ? 'me' : 'today' }[v] || 'today');
   }
   function haptic(kind) {
     try { if (!tg || !tg.HapticFeedback) return; if (kind === 'tick') tg.HapticFeedback.selectionChanged(); else tg.HapticFeedback.notificationOccurred(kind); } catch (e) {}
@@ -805,20 +871,21 @@ textarea{resize:vertical;min-height:72px}
   function render(focusSel) {
     var app = document.getElementById('app'), tabs = document.getElementById('tabs');
     var html, showTabs = false, v = view();
-    if (!S) html = banners() + (onb === 'welcome' ? vWelcome() : vSetup());
+    if (intro) html = banners() + vIntro();
+    else if (!S) html = banners() + vSetup();
     else {
       if (v === 'result' && !S.entries[today()]) v = 'today';
       if (v === 'idea') html = vIdea();
       else if (v === 'strength') html = vStrength();
       else if (v === 'checkin') html = vCheckin();
       else if (v === 'result') html = vResult();
-      else { showTabs = true; html = v === 'progress' ? vProgress() : v === 'profile' ? vProfile() : v === 'me' ? vMe() : v === 'best' ? vBest() : vToday(); }
+      else { showTabs = true; html = v === 'progress' ? vProgress() : v === 'profile' ? vProfile() : v === 'me' ? vMe() : v === 'best' ? vBest() : v === 'total' ? vTotal() : vToday(); }
       html = banners() + html;
     }
     app.innerHTML = '<main class="wrap' + (showTabs ? '' : ' noTabs') + '">' + html + '</main>';
-    tabs.hidden = !showTabs;
+    tabs.hidden = !showTabs || intro;
     Array.prototype.forEach.call(tabs.querySelectorAll('a'), function (a) {
-      if (a.getAttribute('data-v') === (v === 'best' ? 'me' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      if (a.getAttribute('data-v') === (v === 'best' || v === 'total' ? 'me' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     if (focusSel) { var el = app.querySelector(focusSel); if (el && !el.disabled) el.focus(); }
     var fb = document.getElementById('fallback'); if (fb) fb.select();
@@ -878,11 +945,15 @@ textarea{resize:vertical;min-height:72px}
     var a = b.getAttribute('data-act'), id = b.getAttribute('data-id'), k = today();
     switch (a) {
       case 'start': onb = 'setup'; sel = null; render(); window.scrollTo(0, 0); break;
-      case 'toWelcome': onb = 'welcome'; slide = IDEA_N - 1; render(); window.scrollTo(0, 0); break;
+      case 'toWelcome': intro = true; render(); window.scrollTo(0, 0); break;
+      case 'introHide': S.skipIntro = true; persist(); intro = false; flash = 'Философия больше не будет открываться при запуске. Вернуть можно в настройках'; go('today'); break;
+      case 'introToggle': S.skipIntro = !S.skipIntro; persist(); render('[data-act="introToggle"]'); break;
+      case 'introNext': intro = false; if (!S) { onb = 'setup'; sel = null; render(); window.scrollTo(0, 0); } else go('today'); break;
+      case 'period': period = id; render('[data-act="period"][data-id="' + id + '"]'); break;
       case 'nextSlide': slide = Math.min(IDEA_N - 1, slide + 1); render(); window.scrollTo(0, 0); break;
       case 'prevSlide': slide = Math.max(0, slide - 1); render(); window.scrollTo(0, 0); break;
       case 'skipSlides': slide = IDEA_N - 1; render(); window.scrollTo(0, 0); break;
-      case 'demo': loadDemo(); break;
+      case 'demo': intro = false; loadDemo(); break;
       case 'tog':
         if (sel[id]) delete sel[id]; else if (selCount() < 7) sel[id] = true;
         render('[data-act="tog"][data-id="' + id + '"]'); break;
@@ -891,7 +962,7 @@ textarea{resize:vertical;min-height:72px}
         var spheres = PRESETS.concat(customs).filter(function (p) { return sel[p.id]; }).map(function (p) { return { id: p.id, name: p.name, custom: !!p.custom }; });
         if (spheres.length < 3 || spheres.length > 7) return;
         if (!S) { S = { v: 2, demo: false, spheres: spheres, entries: {} }; sel = null; persist(); go('strength'); }
-        else { S.spheres = spheres; sel = null; persist(); flash = 'Сферы сохранены'; render(); }
+        else { S.spheres = spheres; sel = null; persist(); flash = 'Приоритеты сохранены'; render(); }
         break;
       }
       case 'pickStr': strDraft.id = id; render('[data-act="pickStr"][data-id="' + id + '"]'); break;
@@ -948,10 +1019,10 @@ textarea{resize:vertical;min-height:72px}
         } catch (err) { flash = 'Не получилось прочитать копию. Скопируй её целиком и вставь ещё раз.'; }
         render(); break;
       }
-      case 'fresh': S = null; persist(); onb = 'setup'; sel = null; draft = null; fallbackText = ''; render(); window.scrollTo(0, 0); break;
+      case 'fresh': S = null; persist(); intro = false; onb = 'setup'; sel = null; draft = null; fallbackText = ''; render(); window.scrollTo(0, 0); break;
       case 'reset': confirmReset = true; render('[data-act="resetNo"]'); break;
       case 'resetNo': confirmReset = false; render(); break;
-      case 'resetYes': S = null; persist(); confirmReset = false; onb = 'welcome'; slide = 0; sel = null; draft = null; render(); window.scrollTo(0, 0); break;
+      case 'resetYes': S = null; persist(); confirmReset = false; onb = 'welcome'; slide = 0; intro = true; sel = null; draft = null; render(); window.scrollTo(0, 0); break;
     }
   });
   document.addEventListener('input', function (e) {
@@ -962,6 +1033,7 @@ textarea{resize:vertical;min-height:72px}
     var bb = el.getAttribute && el.getAttribute('data-b'); if (bb && bestDraft && bestDraft.items[bb]) bestDraft.items[bb].text = el.value;
     if (el.id === 'bestMotto' && bestDraft) bestDraft.motto = el.value;
     if (el.id === 'strengthText' && strDraft) strDraft.text = el.value;
+    if ((el.id === 'pFrom' || el.id === 'pTo') && el.value) { if (el.id === 'pFrom') pFrom = el.value; else pTo = el.value; render('#' + el.id); }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
@@ -984,9 +1056,9 @@ textarea{resize:vertical;min-height:72px}
     try { tg.onEvent('themeChanged', applyTheme); } catch (e) {}
     try { if (tg.BackButton) tg.BackButton.onClick(onTgBack); } catch (e) {}
   }
-  S = load(); valid();
+  S = load(); valid(); intro = !(S && S.skipIntro);
   render(); applyTheme();
-  if (CS) cloudLoad(function () { valid(); render(); applyTheme(); });
+  if (CS) cloudLoad(function () { valid(); if (S && S.skipIntro && intro) intro = false; render(); applyTheme(); });
 })();
 </script>
 </body>
