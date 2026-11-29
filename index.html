@@ -827,7 +827,9 @@ textarea{resize:vertical;min-height:72px}
       '<section class="card"><h2>Мои приоритеты</h2><p class="small">От 3 до 7.</p>' + spheresEditor('Сохранить приоритеты') + '</section>' +
       '<section class="card"><h2>Философия</h2><p class="small">Почему мы сравниваем себя только с собой вчерашним — и почему середины нет.</p><a class="btn ghost sm" href="#idea">Прочитать</a>' +
       '<button type="button" class="btn ghost sm" data-act="introToggle">' + (S.skipIntro ? 'Показывать при открытии приложения' : 'Не показывать при открытии приложения') + '</button></section>' +
-      '<section class="card"><h2>Напоминания</h2><p class="small">Напоминаний пока нет. Поставь себе вечерний будильник на удобное время.</p></section>' +
+      '<section class="card"><h2>Пригласить друга</h2><p class="small">Если тебе это помогает — поделись с тем, кому тоже может пригодиться. Каждый идёт своим путём и сравнивает себя только с собой вчерашним.</p>' +
+      '<button type="button" class="btn ghost sm" data-act="invite">Пригласить друга</button></section>' +
+      '<section class="card"><h2>Напоминания</h2><p class="small">Каждый вечер бот напоминает подвести итог дня. Время и часовой пояс выбираются в чате с ботом.</p><button type="button" class="btn ghost sm" data-act="remind">Настроить напоминание</button></section>' +
       '<section class="card"><h2>Резервная копия</h2><p class="small">' + (CS && !cloudFailed ? 'Итоги хранятся в облаке Telegram и доступны на всех твоих устройствах. Копия — на всякий случай.' : 'Итоги хранятся только на этом устройстве. Сохрани копию, чтобы не потерять их или перенести на другой телефон.') + '</p>' +
       '<button type="button" class="btn ghost sm" data-act="backup">Скопировать резервную копию</button>' +
       '<div class="field"><label class="lbl" for="restore">Восстановить из копии</label><textarea id="restore" rows="3" placeholder="Вставь сюда скопированный текст"></textarea></div>' +
@@ -927,9 +929,19 @@ textarea{resize:vertical;min-height:72px}
     function fail() { fallbackText = txt; flash = 'Не получилось скопировать автоматически — выдели текст ниже и скопируй вручную.'; render(); }
     try { navigator.clipboard.writeText(txt).then(done, fail); } catch (e) { fail(); }
   }
+  // Личная ссылка-приглашение: бот увидит, кто пригласил (только id, без итогов).
+  function inviteLink() {
+    var u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    return 'https://t.me/' + CONFIG.botUsername + (u && u.id ? '?start=ref_' + u.id : '');
+  }
   function shareText(txt) {
-    var link = 'https://t.me/share/url?url=' + encodeURIComponent('https://t.me/' + CONFIG.botUsername) + '&text=' + encodeURIComponent(txt + '\nСоревнуюсь только с собой вчерашним.');
+    var link = 'https://t.me/share/url?url=' + encodeURIComponent(inviteLink()) + '&text=' + encodeURIComponent(txt + '\nСоревнуюсь только с собой вчерашним.');
     try { tg.openTelegramLink(link); } catch (e) { copyText(txt, 'Итог скопирован'); }
+  }
+  function invite() {
+    var txt = 'Попробуй «Лучше, чем вчера»: минута вечером — и сравниваешь себя только с собой вчерашним.';
+    var link = 'https://t.me/share/url?url=' + encodeURIComponent(inviteLink()) + '&text=' + encodeURIComponent(txt);
+    try { tg.openTelegramLink(link); } catch (e) { copyText(txt + '\n' + inviteLink(), 'Приглашение скопировано'); }
   }
   function addSphere() {
     var inp = document.getElementById('newSphere'); if (!inp) return;
@@ -1009,6 +1021,8 @@ textarea{resize:vertical;min-height:72px}
         var txt = 'Лучший Я: сегодня ' + signed(total(t)) + ' — лучше, чем вчера, в ' + plusCount(t) + ' из ' + count(t) + ' приоритетов.';
         if (tg && botReady) shareText(txt); else copyText(txt, 'Итог скопирован'); break;
       }
+      case 'remind': try { tg.openTelegramLink('https://t.me/' + CONFIG.botUsername + '?start=remind'); } catch (e) {} break;
+      case 'invite': if (tg && botReady) invite(); else copyText('Попробуй «Лучше, чем вчера»: https://t.me/' + CONFIG.botUsername, 'Приглашение скопировано'); break;
       case 'backup': copyText(JSON.stringify(S), 'Копия скопирована. Сохрани её в заметках или отправь себе в мессенджер'); break;
       case 'restore': {
         var ta = document.getElementById('restore'), raw = ta ? ta.value.trim() : '';
